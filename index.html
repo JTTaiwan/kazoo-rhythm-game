@@ -69,17 +69,27 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
 #preview{width:100%;height:56px;background:var(--lane);border-radius:10px;display:block}
 /* 遊戲畫面 */
 #scrGame{background:var(--bg)}
-#hud{display:flex;gap:18px;align-items:flex-end;padding:12px 18px 0;padding-right:330px;flex-wrap:wrap}
+#hud{display:flex;gap:18px;align-items:flex-end;padding:12px 18px 0;flex-wrap:wrap}
+#hud.ytPad{padding-right:330px}   /* 只有用 YouTube 時才留位置給右上角小視窗 */
 #accBig{font-size:72px;font-weight:900;color:var(--great);line-height:1}
 #accSub{font-size:22px;color:var(--muted)}
 #stageWrap{border:10px solid var(--frame);border-radius:26px;margin:10px 14px;background:var(--lane);overflow:hidden;position:relative}
 #stage{display:block;width:100%;height:46vh;min-height:260px}
 #pauseOverlay{position:absolute;inset:0;background:rgba(20,8,35,.75);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:var(--frame)}
-#gameBar{display:flex;gap:12px;align-items:center;padding:6px 18px;flex-wrap:wrap}
-.meter{position:relative;width:300px;height:30px;background:#140826;border-radius:8px;overflow:hidden;border:2px solid #6B4C99}
+#gameBar{display:flex;gap:12px;align-items:center;padding:6px 18px;flex-wrap:nowrap}   /* 永遠一行，不換行 */
+#gameBar>button{flex:none;white-space:nowrap}
+#levelBox{position:relative;display:flex;gap:12px;align-items:center;flex:1 1 auto;min-width:0}
+.meter{position:relative;flex:0 1 300px;min-width:40px;height:30px;background:#140826;border-radius:8px;overflow:hidden;border:2px solid #6B4C99}
 .meter .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4CC36A,#F6C445,#FF6A3D);width:0}
 .meter .thr{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff}
-.heard{font-size:26px;font-weight:800;min-width:150px}
+.heard{font-size:26px;font-weight:800;white-space:nowrap;flex:none}
+/* 麥克風沒開的提示：寬螢幕在音量條旁邊；窄一點就蓋在音量條＋聽到燈上 */
+.micOff{flex:none;background:#E5482E;color:#fff;font-weight:900;font-size:19px;line-height:1.25;padding:4px 12px;border-radius:10px;
+  border:3px solid #FFE45C;display:flex;flex-direction:column;justify-content:center;animation:micBlink 1.6s ease-in-out infinite}
+.micOff small{font-size:15px;font-weight:700}
+@keyframes micBlink{50%{filter:brightness(1.25)}}
+.ico .t{display:inline}
+.micOff .mshort{display:none}
 .heard b{display:inline-block;padding:2px 12px;border-radius:10px;opacity:.25}
 .heard b.lit{opacity:1}
 .btnBlow{background:var(--blow);color:#2A1500}
@@ -108,7 +118,43 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
 .counter{display:flex;align-items:center;gap:16px}
 .counter button{width:80px;height:80px;font-size:44px;padding:0}
 .counter .num{font-size:56px;font-weight:900;min-width:2.5em;text-align:center;color:var(--great)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000c;padding:10px 20px;border-radius:12px;display:none;z-index:60;font-size:22px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000c;padding:10px 20px;border-radius:12px;display:none;z-index:60;font-size:22px;
+  width:max-content;max-width:92vw;text-align:center}
+/* 場域視窗開著時，提示框移到上方，視窗往下讓位（見 layoutToast） */
+#modal.show ~ #toast{top:12px;bottom:auto;border:3px solid var(--frame)}
+#modal .card{max-height:calc(100% - 20px);overflow:auto}
+/* ---- 窄螢幕 ---- */
+@media (max-width:1100px){
+  .micOff{position:absolute;inset:-4px 0;z-index:2;align-items:center;text-align:center;font-size:16px;padding:2px 6px}
+  .micOff small{font-size:13px}
+}
+@media (max-width:1000px){
+  #gameBar{gap:6px;padding:6px 10px}
+  #gameBar button.big{font-size:22px;min-height:56px;padding:8px 14px}
+  #gameBar .ico .t{display:none}          /* 暫停／停止只留圖示 */
+  #gameBar .ico{min-width:56px;padding:8px 10px}
+  #btnFull2{min-height:56px;min-width:56px;padding:8px 10px}
+  .heard{font-size:20px}
+  #ytBox{width:220px;height:124px}
+  #hud.ytPad{padding-right:245px}
+}
+@media (max-width:480px){
+  #gameBar{gap:5px;padding:6px 6px}
+  #gameBar button.big{font-size:20px;min-height:48px;padding:6px 10px}
+  #gameBar .ico,#btnFull2{min-width:44px;min-height:48px;padding:6px 6px}
+  .heard .hl{display:none}                 /* 拿掉「聽到：」三個字 */
+  .heard b{padding:2px 5px}
+  .heard{font-size:18px}
+  #levelBox{gap:5px}
+  .micOff{font-size:14px;white-space:nowrap} .micOff small{font-size:12px}
+  .micOff .mlong{display:none} .micOff .mshort{display:inline}   /* 手機：改短句 */
+  #gBlow,#gClap{min-width:50px}
+  #hud{gap:10px;padding:8px 10px 0}
+  #accBig{font-size:46px} #accSub{font-size:15px} #timeLeft{font-size:18px!important}
+  #ytBox{width:150px;height:85px;top:6px;right:6px;border-width:3px}
+  #hud.ytPad{padding-right:166px}
+  #stageWrap{border-width:6px;margin:8px 6px}
+}
 #stPanel{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:16px;background:#140826;padding:12px;border-radius:10px;max-height:50vh;overflow:auto}
 </style>
 </head>
@@ -251,14 +297,16 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
   </div>
   <div id="stageWrap"><canvas id="stage"></canvas><div id="pauseOverlay" class="hide">暫停中（按 P 繼續）</div></div>
   <div id="gameBar">
-    <div class="meter"><div class="fill" id="gFill"></div><div class="thr" id="gThr"></div></div>
-    <div class="heard">聽到：<b id="hBlow" style="background:var(--blow);color:#2A1500">吹</b> <b id="hClap" style="background:var(--clap)">拍</b></div>
-    <span style="flex:1"></span>
+    <div id="levelBox">
+      <div class="meter"><div class="fill" id="gFill"></div><div class="thr" id="gThr"></div></div>
+      <div id="micOff" class="micOff hide">🎤 麥克風沒開<small class="mlong">（可用空白鍵／J 鍵玩）</small><small class="mshort">用右邊按鈕玩</small></div>
+      <div class="heard"><span class="hl">聽到：</span><b id="hBlow" style="background:var(--blow);color:#2A1500">吹</b> <b id="hClap" style="background:var(--clap)">拍</b></div>
+    </div>
     <button class="btnBlow big" id="gBlow">吹</button>
     <button class="btnClap big" id="gClap">拍</button>
-    <button class="big" id="gPause">⏸ 暫停</button>
-    <button class="big" id="gStop">⏹ 停止</button>
-    <button id="btnFull2">⛶</button>
+    <button class="big ico" id="gPause" title="暫停（P）">⏸<span class="t"> 暫停</span></button>
+    <button class="big ico" id="gStop" title="停止">⏹<span class="t"> 停止</span></button>
+    <button id="btnFull2" title="全螢幕">⛶</button>
   </div>
 </section>
 
@@ -323,7 +371,13 @@ const save = () => localStorage.setItem('kz_settings', JSON.stringify(S));
 const SELFTEST = /[?&]selftest/.test(location.search);
 let sessionInfoSet = false;   // 這次打開網頁後是否填過場域
 
-function toast(msg, ms=2500){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._h); toast._h=setTimeout(()=>t.style.display='none', ms); }
+function toast(msg, ms=2500){ const t=$('toast'); t.textContent=msg; t.style.display='block'; layoutToast(); clearTimeout(toast._h); toast._h=setTimeout(()=>{ t.style.display='none'; layoutToast(); }, ms); }
+// 場域視窗開著且有提示時，視窗往下讓出提示框的高度，兩個不重疊
+function layoutToast(){
+  const t=$('toast'), m=$('modal');
+  m.style.paddingTop = (m.classList.contains('show') && t.style.display==='block') ? (t.offsetHeight+24)+'px' : '';
+}
+function renderMicOff(){ $('micOff').classList.toggle('hide', micState==='on'); }
 function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show', s.id===id)); updateYtBox(); }
 function fmtLen(v){ if(v>=330) return '整首'; const m=Math.floor(v/60), s=v%60; return (m?m+' 分':'')+(s?' '+s+' 秒':''); }
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -420,7 +474,10 @@ async function initMic(){
   try {
     micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!!S.echo, autoGainControl:false, noiseSuppression:false}});
     micSrc = ctx.createMediaStreamSource(micStream); micSrc.connect(inBus);
-    micState='on'; showMicMsg(''); return true;
+    micState='on'; showMicMsg('');
+    // 麥克風中途被拔掉或關掉 → 狀態改回沒開（遊戲畫面會顯示提示）
+    micStream.getAudioTracks().forEach(t=> t.addEventListener('ended', ()=>{ if (micStream && micStream.getTracks().includes(t)) micState='off'; }));
+    return true;
   } catch(e){
     micState='denied';
     showMicMsg('麥克風被擋住了：請按網址列左邊的圖示，把「麥克風」改成允許，再重新整理。現在仍可用空白鍵／J 鍵玩。');
@@ -606,6 +663,7 @@ function ytState(e){
 function updateYtBox(){
   const vis = S.source==='yt' && ($('scrSetup').classList.contains('show') || $('scrGame').classList.contains('show'));
   $('ytBox').classList.toggle('off', !vis);
+  $('hud').classList.toggle('ytPad', S.source==='yt');
 }
 function songDuration(){
   if (S.source==='file' && isFinite(audioEl.duration)) return audioEl.duration;
@@ -765,6 +823,7 @@ function calLoop(){
 }
 function finishAuto(){
   const v = autoTh.v.sort((a,b)=>a-b); autoTh=null;
+  if (micState!=='on'){ $('autoMsg').textContent='麥克風沒開，門檻沒有改動。'; toast('請先開啟麥克風'); return; }
   const p90 = v[Math.floor(v.length*0.9)] ?? -80;
   S.thr = Math.round(Math.max(-75, Math.min(-12, p90+12))); save(); renderCal();
   $('autoMsg').textContent = `環境聲音約 ${p90.toFixed(0)} dB，門檻設為 ${S.thr} dB。吹吹看，「吹」燈要亮。`;
@@ -800,7 +859,9 @@ function tryAutoClassify(){
 function bindCal(){
   const rng = (id,key,f=parseFloat)=> $(id).addEventListener('input', ()=>{ S[key]=f($(id).value); save(); renderCal(); });
   rng('thr','thr',parseInt); rng('latency','latency',parseInt); rng('flatThr','flatThr'); rng('blowMin','blowMin',parseInt);
-  $('btnAuto').onclick = ()=>{ autoTh={t0:performance.now(), v:[]}; $('autoMsg').textContent='請安靜 2 秒…'; };
+  $('btnAuto').onclick = ()=>{
+    if (micState!=='on'){ $('autoMsg').textContent='麥克風沒開，門檻沒有改動。'; toast('請先開啟麥克風'); return; }   // 沒聲音可量，不要亂改門檻
+    autoTh={t0:performance.now(), v:[]}; $('autoMsg').textContent='請安靜 2 秒…'; };
   $('btnRecBlow').onclick = ()=>{ recMode='blow'; recData.blow=[]; $('recMsg').textContent='請吹 3 次（每次吹一下，中間停一下）'; };
   $('btnRecClap').onclick = ()=>{ recMode='clap'; recData.clap=[]; $('recMsg').textContent='請拍手 3 次（中間停一下）'; };
   $('chkEcho').onchange = ()=>{ S.echo=$('chkEcho').checked; save(); restartMic(); };
@@ -836,7 +897,7 @@ async function startGame(newSeed){
        hits:0, judged:0, blows:0, claps:0, popups:[], heard:{blow:0,clap:0}, finished:false,
        meta:{mode:S.mode, diff:S.diff, song: S.source==='yt' ? (ytTitle||S.ytUrl) : S.source==='file' ? S.fileName : '節拍器',
              bpm:S.bpm, seed:S.seed, len:lenLabel}};
-  showScreen('scrGame'); $('pauseOverlay').classList.add('hide'); $('gPause').textContent='⏸ 暫停';
+  showScreen('scrGame'); $('pauseOverlay').classList.add('hide'); setPauseLabel(false); renderMicOff();
   resizeStage();
   Clock.mode = S.source; Clock.running=false; Clock.heldM = c.start;
   if (S.source==='metro'){
@@ -856,7 +917,7 @@ function pauseGame(){
   if (!G || !G.running) return;
   G.paused = !G.paused;
   $('pauseOverlay').classList.toggle('hide', !G.paused);
-  $('gPause').textContent = G.paused ? '▶ 繼續' : '⏸ 暫停';
+  setPauseLabel(G.paused);
   if (G.paused){
     Clock.hold();
     if (S.source==='metro') stopClicks();
@@ -868,6 +929,7 @@ function pauseGame(){
     else ytPlayer.playVideo();
   }
 }
+function setPauseLabel(p){ $('gPause').innerHTML = p ? '▶<span class="t"> 繼續</span>' : '⏸<span class="t"> 暫停</span>'; }
 function stopMedia(){
   stopClicks();
   try { audioEl.pause(); } catch(e){}
@@ -1040,6 +1102,7 @@ function frame(){
   $('gFill').style.width = dbPct(Det.level)+'%'; $('gThr').style.left = dbPct(S.thr)+'%';
   $('hBlow').classList.toggle('lit', pn - G.heard.blow < 300);
   $('hClap').classList.toggle('lit', pn - G.heard.clap < 300);
+  renderMicOff();
   if (G.running) requestAnimationFrame(frame);
 }
 
@@ -1102,7 +1165,7 @@ function rememberVenue(v){ if (v && !S.venues.includes(v)){ S.venues.unshift(v);
 function askSession(){
   return new Promise(res=>{
     $('mVenue').value = S.venue; let n = S.people||10; $('mPeople').textContent = n; $('mMsg').textContent='';
-    $('modal').classList.add('show'); $('mVenue').focus();
+    $('modal').classList.add('show'); layoutToast(); $('mVenue').focus();
     $('mMinus').onclick = ()=>{ n=Math.max(1,n-1); $('mPeople').textContent=n; };
     $('mPlus').onclick = ()=>{ n=Math.min(200,n+1); $('mPeople').textContent=n; };
     $('mCancel').onclick = ()=>{ $('modal').classList.remove('show'); res(false); };
