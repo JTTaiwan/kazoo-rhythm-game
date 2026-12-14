@@ -6,7 +6,8 @@
 ## 目前進度
 狀態：進行中
 - 2026-12-14 第一版 `index.html` 完成，本機測試中（自我測試 13 項通過）
-- 還沒做：推上 GitHub Pages、Google 試算表與 Apps Script（等使用者看過遊戲再說）
+- 2026-12-14 已推上 GitHub Pages：https://jttaiwan.github.io/kazoo-rhythm-game/（公開 repo JTTaiwan/kazoo-rhythm-game）
+- 還沒做：Google 試算表與 Apps Script（等使用者看過遊戲再說）
 
 ## 檔案
 - `index.html`：整個遊戲（單一檔案，開頭有使用說明）
