@@ -7,17 +7,22 @@
 狀態：進行中
 - 2026-12-14 第一版 `index.html` 完成，本機測試中（自我測試 13 項通過）
 - 2026-12-14 已推上 GitHub Pages：https://jttaiwan.github.io/kazoo-rhythm-game/（公開 repo JTTaiwan/kazoo-rhythm-game）
-- 2026-12-14 建好 Google 試算表「嗡嗡節拍站成績」（工作表「成績」，表頭 = record 的 15 個欄位，含 `id`）：https://docs.google.com/spreadsheets/d/17iR4ohQ9feCTVTiwcbAR8Iu2PEaRKUpX0d0UC0oHTrU/edit
-- 2026-12-14 寫好 `apps-script.gs` 與 `apps-script-設定步驟.md`，推上分支 `claude/sharp-ride-df9716`（還沒合併到 main）
-- 下一步：使用者自己照設定步驟部署 Apps Script、設定密碼、授權，再玩一局確認試算表有寫進資料
+- 2026-12-15 外觀改版：配色 2「溫暖柔和」＋使用者在 `design-options.html` 選的元件樣式（總表編號：標題列 C、開始按鈕 B、一般按鈕 C、分段 B、卡片 C、滑桿 B、勾選 B、輸入框 B、提示 A、吹拍標記 A、長吹 A、連續 C、判定 A、判定字 C、吹拍按鈕 A、聽到燈 A、音量條 B、準確率 B、進度條 A、暫停 B、結果 B、人數 B）；自我測試 13 項仍通過
+- 2026-12-15 成績上傳：`apps-script/Code.gs`（同 id 更新同一列、密碼存指令碼屬性）＋遊戲改讀回覆、加「測試上傳」；用模擬的 Apps Script 測過（單元 17 項、端到端 9 項），還沒在真的 Google 帳號部署
+- 2026-12-16 已部署到真的 Google 帳號：試算表「嗡嗡節拍站成績」https://docs.google.com/spreadsheets/d/1-MYUVhe0xGuq1wUWo7ktSXlqyCvvmJcY9XZgJqVuSF0/edit ，「測試上傳」顯示連上了，玩一局後「成績」工作表正確寫入 16 欄。分頁「成績（舊格式）」是先用舊版程式（分支 `claude/sharp-ride-df9716` 的 `apps-script.gs`，已被 `apps-script/Code.gs` 取代）收到的 8 局測試成績
+- 雲端硬碟裡另有一份 12/14 建的同名試算表（…/d/17iR4ohQ9feCTVTiwcbAR8Iu2PEaRKUpX0d0UC0oHTrU），沒在用，可刪
+- 下一步：上課實測；清掉試算表裡場域為「test」的測試列
 
 ## 檔案
 - `index.html`：整個遊戲（單一檔案，開頭有使用說明）
-- `apps-script.gs`：成績接收程式（貼進試算表的 Apps Script）。密碼放指令碼屬性 `PASSWORD`；依 `record.id` 覆蓋或新增；欄位靠第一列表頭名稱對應
-- `apps-script-設定步驟.md`：給使用者的白話部署步驟
+- `apps-script/Code.gs`：成績接收程式（貼進試算表的 Apps Script）；`apps-script/設定步驟.md`：給使用者的部署步驟
+- `design-options.html`：外觀選項頁（3 套配色、各元件 A／B／C、總表即時預覽）；顏色在 `index.html` 的 CSS `:root` 變數，畫布也從那裡讀
 - 本機測試：`python3 -m http.server 8000` → http://localhost:8000/index.html
 - 自我測試：網址加 `?selftest`，按「執行自我測試」（合成聲音測偵測與判定，約 1 分半）
 
 ## 踩坑紀錄
 - 2026-12-14 ScriptProcessor 的輸入緩衝比 playbackTime 晚 2 個緩衝（512 樣本×2），設成 1 時起音會晚約 11 毫秒；`INPUT_LAG_BUFS = 2`
-- 2026-12-14 遊戲用 `fetch` 的 `no-cors` 上傳，讀不到回應：密碼錯時遊戲仍標「已上傳」但試算表沒資料。還沒改 `index.html`，待使用者決定
+- 2026-12-15 滑桿改成「－ 數值 ＋」按鈕時，按鈕要在 pointerdown 時 preventDefault（不取得焦點），否則在校正畫面按空白鍵測試「吹」會順便再按一次那顆鈕
+- 2026-12-15 上傳不能用 `mode:'no-cors'`：讀不到回覆，密碼錯也會被標成已上傳、資料就丟了。改用一般 fetch＋`Content-Type: text/plain`（不觸發預檢），Apps Script 回的 JSON 讀得到
+- 2026-12-15 補傳時不能拿開始時讀的整份佇列存回去：傳送途中新存的一局或改過的場域會被蓋掉。每筆成功後重新讀佇列，用 `rev` 判斷有沒有被改過
+- 2026-12-15 日期別只靠 `toLocaleString`：電腦時區不是台灣就差 8 小時，而且 Chrome 有時把午夜寫成 24 點。紀錄另帶 `ts`（毫秒），Apps Script 優先用它
