@@ -1077,8 +1077,14 @@ function frame(){
   // 準備提示
   const first = G.notes[0];
   if (first && first.t - now > G.lead*0.6 && now < first.t){
-    g.fillStyle='#FFF8E6'; g.font='900 56px "PingFang TC",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
-    g.fillText(Clock.running ? `準備…${Math.ceil(first.t-now)}` : '音樂載入中…', w*0.58, y);
+    // 放在判定圈右邊的空間置中；窄螢幕放不下就把字縮小，不壓到判定圈
+    const msg = Clock.running ? `準備…${Math.ceil(first.t-now)}` : '音樂載入中…';
+    const left = jx + r*1.18 + 16, room = w - left - 12;
+    g.font='900 56px "PingFang TC",sans-serif';
+    const fs = Math.max(20, Math.min(56, Math.floor(56*room/g.measureText(msg).width)));
+    g.fillStyle='#FFF8E6'; g.font=`900 ${fs}px "PingFang TC",sans-serif`; g.textAlign='center'; g.textBaseline='middle';
+    const tw = g.measureText(msg).width, x = Math.min(w-12-tw/2, Math.max(left+tw/2, w*0.58));
+    g.fillText(msg, x, y);
   }
   // 判定字
   const pn = performance.now();
