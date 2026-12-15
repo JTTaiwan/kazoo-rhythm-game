@@ -28,7 +28,8 @@
 【自我測試】網址後面加 ?selftest（例如 http://localhost:8000/index.html?selftest），
    按「執行自我測試」，會用合成聲音（鋸齒波＝卡祖笛、短促雜音＝拍手）測偵測與判定，約 1 分半鐘。
 
-【成績】每局存在這台電腦的瀏覽器裡；設定畫面最下面填好「上傳網址」後，會自動補傳到 Google 試算表。
+【成績】每局存在這台電腦的瀏覽器裡；設定畫面「成績上傳」填好上傳網址和密碼、按「測試上傳」確認後，
+   會自動補傳到 Google 試算表。試算表那邊的設定見 apps-script/設定步驟.md。
 =============================================================
 -->
 <style>
@@ -319,11 +320,12 @@ button.gq.clap{background:var(--clap);color:var(--on-clap);border-radius:22px}
     </div>
 
     <div class="card">
-      <h2><span class="cno">4</span>成績上傳（之後再設定）</h2>
-      <div class="note">成績一定會先存在這台電腦。填好 Google Apps Script 的網址後，會自動補傳到試算表。</div>
+      <h2><span class="cno">4</span>成績上傳</h2>
+      <div class="note">成績一定會先存在這台電腦，填好下面兩格後會自動補傳到 Google 試算表。試算表的設定步驟在 GitHub 的 apps-script 資料夾。</div>
       <div class="row"><span class="lab">上傳網址</span><input id="upUrl" style="flex:1;min-width:200px" placeholder="https://script.google.com/macros/s/…/exec"></div>
       <div class="row"><span class="lab">上傳密碼</span><input id="upPw" style="width:200px"></div>
-      <div id="queueInfo" class="note"></div>
+      <div class="row"><button id="btnUpTest">測試上傳</button><span id="upTestMsg" class="note" style="flex:1;min-width:200px"></span></div>
+      <div id="queueInfo" class="note" style="white-space:pre-line"></div>
     </div>
   </div>
 </div>
@@ -898,8 +900,9 @@ function bindSetup(){
   $('chkRoll').onchange = ()=>{ S.rollOn=$('chkRoll').checked; save(); refreshChart(); };
   $('ytUrl').onchange = ()=>{ S.ytUrl=$('ytUrl').value.trim(); S.firstBeat=null; save(); };
   $('btnYtLoad').onclick = ()=>{ S.ytUrl=$('ytUrl').value.trim(); save(); loadYouTube(); };
-  $('upUrl').onchange = ()=>{ S.uploadUrl=$('upUrl').value.trim(); save(); flushQueue(); };
-  $('upPw').onchange = ()=>{ S.uploadPw=$('upPw').value; save(); };
+  $('upUrl').onchange = ()=>{ S.uploadUrl=$('upUrl').value.trim(); upProblem=''; save(); flushQueue(); };
+  $('upPw').onchange = ()=>{ S.uploadPw=$('upPw').value; upProblem=''; save(); flushQueue(); };
+  $('btnUpTest').onclick = testUpload;
   $('btnHalf').onclick = ()=>{ S.bpm = Math.round(S.bpm/2*10)/10; save(); renderSetup(); refreshChart(); };
   $('btnDouble').onclick = ()=>{ S.bpm = Math.round(S.bpm*2*10)/10; save(); renderSetup(); refreshChart(); };
   $('btnNewSeed').onclick = ()=>{ S.seed = 1+Math.floor(Math.random()*9999); save(); renderSetup(); refreshChart(); };
@@ -1308,7 +1311,7 @@ function showResult(){
   showScreen('scrResult');
   if (SELFTEST_RUNNING || !G.judged){ lastRecord=null; $('upStatus').textContent = SELFTEST_RUNNING?'（自我測試不存成績）':'（這局沒有標記經過，不存成績）'; return; }
   lastRecord = {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-    '日期時間': new Date().toLocaleString('zh-TW',{hour12:false}), '場域':S.venue, '長輩人數':S.people,
+    ts: Date.now(), '日期時間': new Date().toLocaleString('zh-TW',{hour12:false}), '場域':S.venue, '長輩人數':S.people,
     '模式': G.meta.mode==='adv'?'進階版':'基本款', '難度': DIFF[G.meta.diff].name, '歌曲': G.meta.song,
     'BPM': G.meta.bpm, '節奏編號': G.meta.seed, '一局長度': G.meta.len, '準確率': pct+'%', '準確數': G.hits,
     '標記總數': G.judged, '吹奏次數': G.blows, '拍手次數': G.claps, uploaded:false};
@@ -1316,38 +1319,70 @@ function showResult(){
 }
 function loadQ(){ try { return JSON.parse(localStorage.getItem('kz_records')||'[]'); } catch(e){ return []; } }
 function saveQ(q){ localStorage.setItem('kz_records', JSON.stringify(q.slice(-300))); }
+let flushing=false, upProblem='';
+const UP_MSG = {
+  bad_password: '⚠️ 上傳密碼和試算表設定的不一樣，請到設定畫面「成績上傳」改正（成績先存在這台電腦，改好會自動補傳）',
+  no_password_set: '⚠️ 試算表還沒設定上傳密碼：請在試算表上方選單按「嗡嗡節拍站 → 第一次設定」',
+};
 function renderUpStatus(){
   if (!lastRecord) return;
   const r = loadQ().find(x=>x.id===lastRecord.id);
-  $('upStatus').textContent = r && r.uploaded ? '☁️ 已上傳' : (S.uploadUrl ? '⏳ 等待上傳（連上網路會自動補傳）' : '💾 已存在這台電腦，等待上傳（還沒設定上傳網址）');
+  $('upStatus').textContent = r && r.uploaded ? '☁️ 已上傳到試算表'
+    : !S.uploadUrl ? '💾 已存在這台電腦，等待上傳（還沒設定上傳網址）'
+    : UP_MSG[upProblem] || '⏳ 等待上傳（連上網路會自動補傳）';
 }
 function renderQueueInfo(){
   const q = loadQ(), wait = q.filter(r=>!r.uploaded).length;
-  $('queueInfo').textContent = `這台電腦存了 ${q.length} 局成績，其中 ${wait} 局等待上傳。`;
+  $('queueInfo').textContent = `這台電腦存了 ${q.length} 局成績，其中 ${wait} 局等待上傳。` + (UP_MSG[upProblem] ? '\n'+UP_MSG[upProblem] : '');
 }
-let flushing=false;
+// 送到 Apps Script：text/plain 的 POST 不需要預檢，讀得到回覆，才知道密碼對不對、有沒有真的存進去
+async function postUpload(payload){
+  const res = await fetch(S.uploadUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+  try { return await res.json(); } catch(e){ return {ok:false, error:'bad_reply'}; }
+}
 async function flushQueue(){
   renderUpStatus(); renderQueueInfo();
   if (flushing || !S.uploadUrl || !navigator.onLine) return;
   flushing = true;
-  const q = loadQ();
-  for (const r of q){
-    if (r.uploaded) continue;
-    try {
-      const rec = Object.assign({}, r); delete rec.uploaded;
-      await fetch(S.uploadUrl, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: JSON.stringify({password:S.uploadPw, record:rec})});
-      r.uploaded = true; saveQ(q);
-    } catch(e){ break; }
-  }
-  flushing = false; renderUpStatus(); renderQueueInfo();
+  try {
+    for (const r of loadQ()){
+      if (r.uploaded) continue;
+      const rec = Object.assign({}, r); delete rec.uploaded; delete rec.rev;
+      let j;
+      try { j = await postUpload({password:S.uploadPw, record:rec}); } catch(e){ break; }   // 沒網路或網址不對：下次再試
+      if (j.ok){
+        upProblem = '';
+        // 重新讀一次再標記：傳送途中可能又存了新的一局，或結果畫面改了場域／人數（rev 變了就留著再傳）
+        const q = loadQ(), cur = q.find(x=>x.id===r.id);
+        if (cur && (cur.rev||0)===(r.rev||0)){ cur.uploaded = true; saveQ(q); }
+      }
+      else if (UP_MSG[j.error]){ upProblem = j.error; break; }
+      else if (j.error==='bad_record') continue;     // 這一筆資料不完整，跳過
+      else break;                                    // 試算表那邊出錯：下次再試
+    }
+  } finally { flushing = false; }
+  renderUpStatus(); renderQueueInfo();
+}
+async function testUpload(){
+  S.uploadUrl = $('upUrl').value.trim(); S.uploadPw = $('upPw').value; save();
+  const m = $('upTestMsg');
+  if (!S.uploadUrl){ m.textContent = '請先貼上上傳網址。'; return; }
+  m.textContent = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec/.test(S.uploadUrl)
+    ? '測試中…' : '提醒：網址通常長得像 https://script.google.com/macros/s/……/exec。測試中…';
+  let j;
+  try { j = await postUpload({password:S.uploadPw, action:'ping'}); }
+  catch(e){ m.textContent = '⚠️ 連不上：請確認網址是「部署」給的網址、部署時「存取權」選「所有人」，而且這台電腦有網路。'; return; }
+  if (j.ok){ upProblem = ''; m.textContent = '✅ 連上了，密碼正確。之後每局成績會自動存到試算表。'; flushQueue(); }
+  else if (UP_MSG[j.error]){ upProblem = j.error; m.textContent = UP_MSG[j.error]; renderQueueInfo(); }
+  else m.textContent = '⚠️ 網址有回應，但不是成績接收程式。請確認貼的是「部署」給的網頁應用程式網址。';
 }
 window.addEventListener('online', flushQueue);
+setInterval(flushQueue, 60000);   // 有等待上傳的就每分鐘再試一次
 function editRecord(){
   S.venue = $('resVenue').value.trim(); S.people = Math.max(1, parseInt($('resPeople').value)||1); rememberVenue(S.venue); save();
   if (!lastRecord) return;
   const q = loadQ(), r = q.find(x=>x.id===lastRecord.id);
-  if (r){ r['場域']=S.venue; r['長輩人數']=S.people; r.uploaded=false; saveQ(q); flushQueue(); }   // 同一個 id 重傳＝更新
+  if (r){ r['場域']=S.venue; r['長輩人數']=S.people; r.uploaded=false; r.rev=(r.rev||0)+1; saveQ(q); flushQueue(); }   // 同一個 id 重傳＝更新
 }
 function rememberVenue(v){ if (v && !S.venues.includes(v)){ S.venues.unshift(v); S.venues = S.venues.slice(0,30); } renderSetup(); }
 function askSession(){
