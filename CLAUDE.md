@@ -9,8 +9,9 @@
 - 2026-12-14 已推上 GitHub Pages：https://jttaiwan.github.io/kazoo-rhythm-game/（公開 repo JTTaiwan/kazoo-rhythm-game）
 - 2026-12-15 外觀改版：配色 2「溫暖柔和」＋使用者在 `design-options.html` 選的元件樣式（總表編號：標題列 C、開始按鈕 B、一般按鈕 C、分段 B、卡片 C、滑桿 B、勾選 B、輸入框 B、提示 A、吹拍標記 A、長吹 A、連續 C、判定 A、判定字 C、吹拍按鈕 A、聽到燈 A、音量條 B、準確率 B、進度條 A、暫停 B、結果 B、人數 B）；自我測試 13 項仍通過
 - 2026-12-15 成績上傳：`apps-script/Code.gs`（同 id 更新同一列、密碼存指令碼屬性）＋遊戲改讀回覆、加「測試上傳」；用模擬的 Apps Script 測過（單元 17 項、端到端 9 項）
-
-- 2026-12-16 已部署到使用者的 Google 帳號，試算表「嗡嗡節拍站成績」https://docs.google.com/spreadsheets/d/1-MYUVhe0xGuq1wUWo7ktSXlqyCvvmJcY9XZgJqVuSF0/edit ；測試上傳通過，第一局真實成績已寫入
+- 2026-12-16 已部署到真的 Google 帳號：試算表「嗡嗡節拍站成績」https://docs.google.com/spreadsheets/d/1-MYUVhe0xGuq1wUWo7ktSXlqyCvvmJcY9XZgJqVuSF0/edit ，「測試上傳」顯示連上了，玩一局後「成績」工作表正確寫入 16 欄。分頁「成績（舊格式）」是先用舊版程式（已刪除，改用 `apps-script/Code.gs`）收到的 8 局測試成績
+- 雲端硬碟裡另有一份 12/14 建的同名試算表（…/d/17iR4ohQ9feCTVTiwcbAR8Iu2PEaRKUpX0d0UC0oHTrU），沒在用，可刪
+- 下一步：上課實測；清掉試算表裡場域為「test」的測試列
 
 ## 檔案
 - `index.html`：整個遊戲（單一檔案，開頭有使用說明）
