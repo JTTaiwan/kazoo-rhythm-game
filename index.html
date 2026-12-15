@@ -32,130 +32,212 @@
 =============================================================
 -->
 <style>
+/* 外觀：配色 2「溫暖柔和」＋ design-options.html 選定的元件樣式 */
 :root{
-  --frame:#F6C445; --frame-dark:#D9A21B; --lane:#3B1E5C; --bg:#22113A; --panel:#2F1850;
-  --blow:#FF8A1F; --blow-dark:#C45E00; --clap:#2F8CFF; --clap-dark:#1257B0;
-  --text:#FFF8E6; --muted:#CBB8E8; --good:#7DE38B; --great:#FFE45C;
+  --bg:#FAF1E2; --panel:#FFFBF3; --surface2:#F0E0C4; --border:#8A6A45; --text:#3A2716; --muted:#5C4430;
+  --frame:#A8461F; --on-frame:#FFFFFF;
+  --blow:#F2A65A; --on-blow:#2B1608; --blow-tail:#E9C397; --clap:#3A767C; --on-clap:#FFFFFF;
+  --lane:#F1E2C8; --lane-edge:#C9AE86; --outline:#3A2716;
+  --great:#7A5200; --good:#2E6B30; --miss:#5E5E5E; --warn:#A02C2C;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:20px}
-button{font:inherit;cursor:pointer;border:none;border-radius:14px;padding:10px 18px;min-height:52px;
-  background:#4A2C73;color:var(--text);font-weight:700}
-button:hover{filter:brightness(1.15)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.primary{background:var(--frame);color:#2A1500}
-button.big{font-size:28px;min-height:72px;padding:12px 30px}
-button.on{background:var(--frame);color:#2A1500}
-input,select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid #6B4C99;background:#1A0C2E;color:var(--text)}
-input[type=range]{width:100%;height:36px;accent-color:var(--frame);padding:0;border:none;background:none}
-input[type=checkbox]{width:28px;height:28px;accent-color:var(--frame);vertical-align:middle}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+kbd{font:inherit;font-size:16px;font-weight:800;padding:0 8px;border-radius:8px;border:2px solid currentColor;white-space:nowrap;line-height:1.4}
+/* 一般按鈕 */
+button{font:inherit;cursor:pointer;border:3px solid var(--border);border-radius:14px;padding:8px 18px;min-height:56px;
+  background:var(--surface2);color:var(--text);font-weight:800}
+button:hover{filter:brightness(1.05)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:4px solid var(--frame);outline-offset:3px}
+button.primary{background:var(--frame);color:var(--on-frame);border-color:var(--frame);border-radius:999px;padding:8px 26px}
+/* 開始按鈕 B：膠囊＋箭頭圓 */
+button.big{display:inline-flex;align-items:center;gap:18px;font-size:30px;font-weight:900;min-height:80px;padding:8px 10px 8px 36px;border-radius:999px;white-space:nowrap}
+button.big .arr{width:60px;height:60px;border-radius:50%;background:var(--on-frame);color:var(--frame);display:grid;place-items:center;flex:none}
+button.big .arr .ic{width:32px;height:32px}
+/* 一般按鈕 C：圖示在上的方塊 */
+button.tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:124px;min-height:104px;padding:6px;
+  border-radius:18px;font-size:19px;line-height:1.2;text-align:center}
+button.tile .ic{width:38px;height:38px}
+/* 分段選擇 B：一條軌道，選中的有 ✓ */
+.seg{display:flex;gap:4px;flex-wrap:wrap;background:var(--surface2);border:3px solid var(--border);border-radius:34px;padding:5px}
+.seg button{flex:1 1 auto;min-width:100px;white-space:nowrap;border:none;background:transparent;border-radius:999px;min-height:56px;padding:6px 12px}
+.seg button.on{background:var(--frame);color:var(--on-frame);box-shadow:0 0 0 3px var(--on-frame) inset}
+.seg button.on::before{content:"✓ "}
+/* 輸入框 B：淺底＋粗底線 */
+input,select{font:inherit;padding:10px 12px;min-height:56px;border:none;border-bottom:5px solid var(--text);border-radius:12px 12px 0 0;background:var(--surface2);color:var(--text)}
+input::placeholder{color:var(--muted);opacity:1}
+input[type=file]{border:none;background:none;min-height:0;padding:6px 0;border-radius:0}
+/* 勾選 B：開關＋開／關字 */
+label{display:inline-flex;align-items:center;cursor:pointer;font-weight:700;line-height:1.4}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:100px;height:50px;min-height:0;padding:0;margin:0 12px 0 0;
+  border:3px solid var(--text);border-radius:999px;background:var(--surface2);cursor:pointer;flex:none}
+input[type=checkbox]::before{content:"";position:absolute;top:4px;left:4px;width:36px;height:36px;border-radius:50%;background:var(--text)}
+input[type=checkbox]::after{content:"關";position:absolute;top:50%;right:13px;transform:translateY(-50%);font-size:19px;font-weight:900;color:var(--text)}
+input[type=checkbox]:checked{background:var(--frame);border-color:var(--text)}
+input[type=checkbox]:checked::before{left:auto;right:4px;background:var(--on-frame)}
+input[type=checkbox]:checked::after{content:"開";right:auto;left:13px;color:var(--on-frame)}
+input[type=checkbox]:focus-visible{outline:4px solid var(--frame);outline-offset:3px}
+/* 滑桿 B：－ 數值 ＋（原本的滑桿藏起來，數值照樣寫回去） */
+input.stepped{display:none}
+.stp{display:flex;align-items:center;gap:12px;margin:4px 0 12px;flex:1 1 auto}
+.stp button{width:68px;height:68px;min-height:0;padding:0;font-size:38px;font-weight:900;border:3px solid var(--text);border-radius:16px;flex:none;line-height:1}
+.stp .stv{flex:1;text-align:center;font-size:28px;font-weight:900;min-width:5em}
+.stp .stv .val{color:var(--text);min-width:0}
 .screen{display:none;min-height:100vh}
 .screen.show{display:block}
-h1{margin:0;font-size:40px;color:var(--frame)}
-h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
+/* 標題列 C：膠囊標籤 */
+.ttl{display:inline-flex;align-items:center;gap:14px;background:var(--surface2);border:3px solid var(--border);border-radius:999px;padding:6px 28px 6px 8px}
+.ttl .logo{width:62px;height:62px;flex:none}
+.ttl .sub{font-size:18px;color:var(--muted)}
+h1{margin:0;font-size:36px;color:var(--text);font-weight:900;line-height:1.2}
+h2{margin:0 0 10px;font-size:26px;color:var(--text);display:flex;align-items:center;gap:10px}
 .wrap{max-width:1200px;margin:0 auto;padding:18px 18px 40px}
-.topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
-.card{background:var(--panel);border:4px solid var(--frame);border-radius:20px;padding:16px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+/* 設定卡片 C：左側色帶＋編號 */
+.card{background:var(--panel);border:2px solid var(--border);border-left:16px solid var(--frame);border-radius:20px;padding:16px 18px}
+.cno{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--frame);color:var(--on-frame);font-size:22px;flex:none}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
-.seg{display:flex;gap:8px;flex-wrap:wrap}
-.seg button{flex:1;min-width:100px}
-.lab{color:var(--muted);font-size:18px}
+.lab{color:var(--muted);font-size:19px}
 .val{font-weight:800;color:var(--great);min-width:4em;display:inline-block}
-.note{color:var(--muted);font-size:17px;line-height:1.5}
-.warn{color:#FFB4A8;font-size:18px;line-height:1.5}
+.note{color:var(--muted);font-size:18px;line-height:1.5}
+.warn{color:var(--warn);font-size:19px;font-weight:700;line-height:1.5}
 .hide{display:none!important}
-#preview{width:100%;height:56px;background:var(--lane);border-radius:10px;display:block}
+#preview{width:100%;height:56px;background:var(--lane);border-radius:10px;display:block;border:2px solid var(--lane-edge)}
 /* 遊戲畫面 */
 #scrGame{background:var(--bg)}
-#hud{display:flex;gap:18px;align-items:flex-end;padding:12px 18px 0;flex-wrap:wrap}
+#hud{display:flex;gap:18px;align-items:center;padding:10px 18px 0;flex-wrap:wrap}
 #hud.ytPad{padding-right:330px}   /* 只有用 YouTube 時才留位置給右上角小視窗 */
-#accBig{font-size:72px;font-weight:900;color:var(--great);line-height:1}
-#accSub{font-size:22px;color:var(--muted)}
-#stageWrap{border:10px solid var(--frame);border-radius:26px;margin:10px 14px;background:var(--lane);overflow:hidden;position:relative}
+/* 準確率 B：圓環 */
+.ring{position:relative;width:120px;height:120px;flex:none}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ringBg{fill:none;stroke:var(--surface2);stroke-width:14}
+.ringFg{fill:none;stroke:var(--great);stroke-width:14;stroke-dasharray:0 999}
+#accBig{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:900;color:var(--text)}
+.ringLab{font-size:26px;font-weight:900}
+#accSub{font-size:20px;color:var(--muted)}
+#stageWrap{border:10px solid var(--frame);border-radius:26px;margin:10px 14px;background:var(--bg);overflow:hidden;position:relative}
 #stage{display:block;width:100%;height:46vh;min-height:260px}
-#pauseOverlay{position:absolute;inset:0;background:rgba(20,8,35,.75);display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:var(--frame)}
-#gameBar{display:flex;gap:12px;align-items:center;padding:6px 18px;flex-wrap:nowrap}   /* 永遠一行，不換行 */
-#gameBar>button{flex:none;white-space:nowrap}
-#levelBox{position:relative;display:flex;gap:12px;align-items:center;flex:1 1 auto;min-width:0}
-.meter{position:relative;flex:0 1 300px;min-width:40px;height:30px;background:#140826;border-radius:8px;overflow:hidden;border:2px solid #6B4C99}
-.meter .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4CC36A,#F6C445,#FF6A3D);width:0}
-.meter .thr{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff}
-.heard{font-size:26px;font-weight:800;white-space:nowrap;flex:none}
-/* 麥克風沒開的提示：寬螢幕在音量條旁邊；窄一點就蓋在音量條＋聽到燈上 */
-.micOff{flex:none;background:#E5482E;color:#fff;font-weight:900;font-size:19px;line-height:1.25;padding:4px 12px;border-radius:10px;
-  border:3px solid #FFE45C;display:flex;flex-direction:column;justify-content:center;animation:micBlink 1.6s ease-in-out infinite}
+/* 暫停 B：卡片＋按鈕 */
+#pauseOverlay{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);display:flex;align-items:center;justify-content:center}
+.pcard{background:var(--panel);border:4px solid var(--border);border-radius:22px;padding:14px 28px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.pcard .pt{font-size:48px;font-weight:900}
+.pcard .row{justify-content:center;margin:4px 0 0;gap:16px}
+#gameBar{display:flex;gap:14px;align-items:center;padding:4px 18px 12px;flex-wrap:nowrap}   /* 永遠一行，不換行 */
+#gameBar>button{flex:none}
+#levelBox{display:flex;gap:14px;align-items:center;flex:1 1 auto;min-width:0}
+#meterBox{position:relative;flex:0 1 300px;min-width:0;padding-top:30px}   /* 上方留給「門檻 ▼」字 */
+#meterBox .meter{margin-top:0}
+/* 麥克風沒開的提示：蓋在音量條的位置（麥克風沒開時音量條本來就沒用） */
+.micOff{position:absolute;inset:0 0 -6px;z-index:3;background:var(--warn);color:#fff;font-weight:900;font-size:19px;line-height:1.25;padding:2px 8px;
+  border-radius:12px;border:3px solid var(--outline);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  animation:micBlink 1.6s ease-in-out infinite}
 .micOff small{font-size:15px;font-weight:700}
-@keyframes micBlink{50%{filter:brightness(1.25)}}
-.ico .t{display:inline}
 .micOff .mshort{display:none}
-.heard b{display:inline-block;padding:2px 12px;border-radius:10px;opacity:.25}
-.heard b.lit{opacity:1}
-.btnBlow{background:var(--blow);color:#2A1500}
-.btnClap{background:var(--clap);color:#fff}
-/* 校正 */
-.bigMeter{position:relative;height:56px;background:#140826;border-radius:12px;overflow:hidden;border:3px solid #6B4C99}
-.bigMeter .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4CC36A,#F6C445,#FF6A3D);width:0}
-.bigMeter .thr{position:absolute;top:0;bottom:0;width:6px;background:#fff}
-.lamps{display:flex;gap:20px;margin:12px 0}
-.lamp{flex:1;text-align:center;font-size:48px;font-weight:900;padding:18px;border-radius:24px;opacity:.25;transition:opacity .1s}
-.lamp.blow{background:var(--blow);color:#2A1500;border-radius:999px}
-.lamp.clap{background:var(--clap);color:#fff}
-.lamp.lit{opacity:1}
-/* 結果 */
-#resPct{font-size:160px;font-weight:900;color:var(--great);line-height:1}
-#resMsg{font-size:48px;font-weight:900;color:var(--frame);margin:8px 0 16px}
+@keyframes micBlink{50%{filter:brightness(1.3)}}
+#gameBar button.tile{width:104px;min-height:92px}
+/* 音量條 B：分格燈 */
+.meter,.bigMeter{position:relative;display:flex;gap:4px;margin-top:30px}
+.meter{width:100%}
+.meter i,.bigMeter i{flex:1;height:34px;border-radius:5px;border:2px solid var(--border);background:var(--surface2)}
+.bigMeter i{height:52px}
+.meter i.f,.bigMeter i.f{background:var(--text)}
+.meter i.f.over,.bigMeter i.f.over{background:var(--frame);border-color:var(--text)}
+.meter .thr,.bigMeter .thr{position:absolute;top:-28px;bottom:-4px;width:6px;background:var(--frame);border:1px solid var(--bg);transform:translateX(-50%)}
+.thr span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:17px;font-weight:800;white-space:nowrap;color:var(--text)}
+/* 聽到指示燈 A：圓燈＝吹、方燈＝拍；亮時實心，暗時虛線 */
+.heard{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800}
+.lamps{display:flex;gap:40px;justify-content:center;margin:14px 0}
+.lamp{width:150px;height:150px;display:grid;place-items:center;font-size:64px;font-weight:900;border:5px dashed var(--muted);color:var(--muted)}
+.lamp.sm{width:68px;height:68px;font-size:32px;border-width:4px}
+.lamp.blow{border-radius:50%}
+.lamp.clap{border-radius:22px}
+.lamp.sm.clap{border-radius:12px}
+.lamp.lit{border-style:solid;border-color:var(--outline)}
+.lamp.blow.lit{background:var(--blow);color:var(--on-blow)}
+.lamp.clap.lit{background:var(--clap);color:var(--on-clap)}
+/* 吹拍大按鈕 A：吹＝圓、拍＝方，跟標記同形 */
+button.gq{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:132px;height:132px;min-height:0;padding:0;
+  font-size:48px;font-weight:900;line-height:1.1;border:5px solid var(--outline)}
+button.gq.md{width:140px;height:140px;font-size:30px;gap:6px}
+button.gq.blow{background:var(--blow);color:var(--on-blow);border-radius:50%}
+button.gq.clap{background:var(--clap);color:var(--on-clap);border-radius:22px}
+.btnBlow{background:var(--blow);color:var(--on-blow);border:4px solid var(--outline);border-radius:999px}
+.btnClap{background:var(--clap);color:var(--on-clap);border:4px solid var(--outline);border-radius:10px}
+/* 結果 B：星星＋百分比 */
+.stars{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.stars svg{width:96px;height:96px}
+#resPct{font-size:120px;font-weight:900;color:var(--great);line-height:1}
+#resMsg{font-size:48px;font-weight:900;color:var(--text);margin:4px 0 8px}
 .resLine{font-size:30px;margin:6px 0}
 /* YouTube 小視窗：固定在右上角，不搬動 DOM，只用 CSS 顯示或藏起來 */
 #ytBox{position:fixed;top:10px;right:10px;width:300px;height:169px;z-index:20;background:#000;border:4px solid var(--frame);border-radius:12px;overflow:hidden}
 #ytBox.off{left:-10000px;right:auto}
 #ytPlayer{width:100%;height:100%}
 /* 視窗 */
-#modal{position:fixed;inset:0;background:rgba(10,4,20,.8);display:none;align-items:center;justify-content:center;z-index:50}
+#modal{position:fixed;inset:0;background:rgba(58,39,22,.6);display:none;align-items:center;justify-content:center;z-index:50}
 #modal.show{display:flex}
-#modal .card{width:min(640px,94vw)}
+#modal .card{width:min(680px,94vw)}
+/* 人數計數器 B：方鈕＋常用人數 */
 .counter{display:flex;align-items:center;gap:16px}
-.counter button{width:80px;height:80px;font-size:44px;padding:0}
+.counter button{width:84px;height:84px;font-size:44px;padding:0;border-radius:18px;border:4px solid var(--text)}
 .counter .num{font-size:56px;font-weight:900;min-width:2.5em;text-align:center;color:var(--great)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000c;padding:10px 20px;border-radius:12px;display:none;z-index:60;font-size:22px;
+.qk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.qk button{min-width:72px;min-height:52px;padding:4px 10px;font-size:22px}
+.qk button.on{background:var(--frame);color:var(--on-frame);border-color:var(--frame)}
+/* 提示訊息 A：黑底白字條 */
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;color:#fff;border:2px solid #fff;padding:12px 22px;border-radius:12px;display:none;z-index:60;font-size:22px;font-weight:700;
   width:max-content;max-width:92vw;text-align:center}
 /* 場域視窗開著時，提示框移到上方，視窗往下讓位（見 layoutToast） */
-#modal.show ~ #toast{top:12px;bottom:auto;border:3px solid var(--frame)}
+#modal.show ~ #toast{top:12px;bottom:auto}
 #modal .card{max-height:calc(100% - 20px);overflow:auto}
-/* ---- 窄螢幕 ---- */
+/* ---- 窄螢幕：遊戲控制列維持一行 ---- */
 @media (max-width:1100px){
-  .micOff{position:absolute;inset:-4px 0;z-index:2;align-items:center;text-align:center;font-size:16px;padding:2px 6px}
-  .micOff small{font-size:13px}
+  #gameBar{gap:10px;padding:4px 12px 10px}
+  #gameBar button.gq{width:96px;height:96px;font-size:36px}
+  #gameBar button.tile{width:80px;min-height:80px;font-size:17px}
+  #gameBar button.tile .ic{width:32px;height:32px}
+  .heard{gap:8px;font-size:20px}
+  .lamp.sm{width:54px;height:54px;font-size:26px}
+  .micOff{font-size:16px} .micOff small{font-size:13px}
 }
-@media (max-width:1000px){
-  #gameBar{gap:6px;padding:6px 10px}
-  #gameBar button.big{font-size:22px;min-height:56px;padding:8px 14px}
-  #gameBar .ico .t{display:none}          /* 暫停／停止只留圖示 */
-  #gameBar .ico{min-width:56px;padding:8px 10px}
-  #btnFull2{min-height:56px;min-width:56px;padding:8px 10px}
-  .heard{font-size:20px}
+@media (max-width:860px){
+  #gameBar{gap:6px;padding:4px 8px 10px}
+  #levelBox{gap:8px}
+  #gameBar button.gq{width:72px;height:72px;font-size:30px;border-width:4px}
+  #gameBar button.gq kbd{font-size:12px;padding:0 4px}
+  #gameBar button.tile{width:60px;min-height:60px}
+  #gameBar button.tile span{display:none}          /* 暫停／停止／全螢幕只留圖示 */
+  .heard .hl{display:none}                          /* 拿掉「聽到：」三個字 */
   #ytBox{width:220px;height:124px}
   #hud.ytPad{padding-right:245px}
 }
 @media (max-width:480px){
-  #gameBar{gap:5px;padding:6px 6px}
-  #gameBar button.big{font-size:20px;min-height:48px;padding:6px 10px}
-  #gameBar .ico,#btnFull2{min-width:44px;min-height:48px;padding:6px 6px}
-  .heard .hl{display:none}                 /* 拿掉「聽到：」三個字 */
-  .heard b{padding:2px 5px}
-  .heard{font-size:18px}
-  #levelBox{gap:5px}
-  .micOff{font-size:14px;white-space:nowrap} .micOff small{font-size:12px}
+  #gameBar{gap:5px;padding:4px 5px 10px}
+  #levelBox{flex-direction:column;align-items:stretch;gap:4px}   /* 音量條在上、聽到燈在下 */
+  #levelBox{position:relative} #meterBox{position:static;flex:none;padding-top:4px}   /* 提示蓋住整塊（音量條＋聽到燈） */
+  .meter{gap:1px} .meter i{height:18px;border-width:1px;border-radius:3px}
+  .meter .thr{top:-4px} .meter .thr span{display:none}
+  .heard{justify-content:center;gap:4px}
+  .lamp.sm{width:28px;height:28px;font-size:16px;border-width:2px}
+  .lamp.sm.clap{border-radius:6px}
+  #gameBar button.gq{width:56px;height:56px;font-size:26px;border-width:3px}
+  #gameBar button.gq kbd{display:none}
+  #gameBar button.tile{width:46px;min-height:52px;padding:4px}
+  #gameBar button.tile .ic{width:28px;height:28px}
+  .micOff{font-size:12px;white-space:nowrap;padding:2px 1px;border-width:2px} .micOff small{font-size:11px}
   .micOff .mlong{display:none} .micOff .mshort{display:inline}   /* 手機：改短句 */
-  #gBlow,#gClap{min-width:50px}
   #hud{gap:10px;padding:8px 10px 0}
-  #accBig{font-size:46px} #accSub{font-size:15px} #timeLeft{font-size:18px!important}
+  #toast{top:12px;bottom:auto}                     /* 手機：提示在上方，不擋下面的按鈕 */
+  .ring,.ring svg{width:76px;height:76px} #accBig{font-size:22px} .ringLab{font-size:18px} #accSub{font-size:14px}
+  #timeLeft{font-size:18px!important}
   #ytBox{width:150px;height:85px;top:6px;right:6px;border-width:3px}
   #hud.ytPad{padding-right:166px}
   #stageWrap{border-width:6px;margin:8px 6px}
 }
-#stPanel{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:16px;background:#140826;padding:12px;border-radius:10px;max-height:50vh;overflow:auto}
+#stPanel{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:16px;background:var(--surface2);padding:12px;border-radius:10px;max-height:50vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -164,12 +246,11 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
 <section id="scrSetup" class="screen show">
 <div class="wrap">
   <div class="topbar">
-    <h1>🎺 嗡嗡節拍站</h1>
-    <span class="note">卡祖笛節奏遊戲 · 全班一起吹</span>
+    <div class="ttl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><div><h1>嗡嗡節拍站</h1><div class="sub">卡祖笛節奏遊戲 · 全班一起吹</div></div></div>
     <span style="flex:1"></span>
-    <button id="btnFull1">⛶ 全螢幕</button>
-    <button id="btnGoCal">🎤 麥克風校正</button>
-    <button id="btnStart" class="primary big">▶ 開始遊戲</button>
+    <button id="btnFull1" class="tile" data-icon="full">全螢幕</button>
+    <button id="btnGoCal" class="tile" data-icon="mic">麥克風校正</button>
+    <button id="btnStart" class="primary big">開始遊戲</button>
   </div>
   <div id="stBox" class="card hide" style="margin-bottom:14px">
     <h2>自我測試（合成聲音）</h2>
@@ -178,7 +259,7 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
   </div>
   <div class="grid">
     <div class="card">
-      <h2>玩法</h2>
+      <h2><span class="cno">1</span>玩法</h2>
       <div class="lab">模式</div>
       <div class="seg" data-key="mode"><button data-v="basic">基本款（只有吹）</button><button data-v="adv">進階版（吹＋拍）</button></div>
       <div class="lab" style="margin-top:10px">難度</div>
@@ -191,7 +272,7 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
     </div>
 
     <div class="card">
-      <h2>音樂</h2>
+      <h2><span class="cno">2</span>音樂</h2>
       <div class="seg" data-key="source"><button data-v="yt">YouTube</button><button data-v="file">電腦裡的音樂檔</button><button data-v="metro">只有節拍器</button></div>
       <div id="srcYt" class="row">
         <input id="ytUrl" placeholder="貼上 YouTube 網址" style="flex:1;min-width:200px">
@@ -216,7 +297,7 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
     </div>
 
     <div class="card">
-      <h2>節奏</h2>
+      <h2><span class="cno">3</span>節奏</h2>
       <div class="lab">最快間隔 <span id="vMinInt" class="val"></span></div>
       <input id="minInt" type="range" min="0.4" max="3" step="0.1">
       <div class="lab">休息 <span id="vRest" class="val"></span></div>
@@ -231,14 +312,14 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
       <input id="rollCount" type="range" min="2" max="8" step="1">
       <div class="row">
         <span class="lab">節奏編號</span><input id="seed" type="number" min="1" max="9999" style="width:110px">
-        <button id="btnNewSeed">🎲 換一組</button>
+        <button id="btnNewSeed" data-icon="dice">換一組</button>
       </div>
       <div id="chartInfo" style="font-size:22px;font-weight:800;margin:6px 0"></div>
       <canvas id="preview"></canvas>
     </div>
 
     <div class="card">
-      <h2>成績上傳（之後再設定）</h2>
+      <h2><span class="cno">4</span>成績上傳（之後再設定）</h2>
       <div class="note">成績一定會先存在這台電腦。填好 Google Apps Script 的網址後，會自動補傳到試算表。</div>
       <div class="row"><span class="lab">上傳網址</span><input id="upUrl" style="flex:1;min-width:200px" placeholder="https://script.google.com/macros/s/…/exec"></div>
       <div class="row"><span class="lab">上傳密碼</span><input id="upPw" style="width:200px"></div>
@@ -252,24 +333,24 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
 <section id="scrCal" class="screen">
 <div class="wrap">
   <div class="topbar">
-    <h1>🎤 麥克風校正</h1><span style="flex:1"></span>
-    <button id="btnCalBack">← 回設定</button>
-    <button id="btnCalStart" class="primary big">▶ 開始遊戲</button>
+    <div class="ttl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><h1>麥克風校正</h1></div><span style="flex:1"></span>
+    <button id="btnCalBack" class="tile" data-icon="back">回設定</button>
+    <button id="btnCalStart" class="primary big">開始遊戲</button>
   </div>
   <div id="calFirst" class="card hide" style="margin-bottom:12px;font-size:24px">第一次使用，請先測一下麥克風：大家安靜，按「自動設定門檻」，再吹吹看。</div>
   <div id="micMsg" class="warn"></div>
   <div class="grid">
     <div class="card">
-      <h2>音量</h2>
-      <div class="bigMeter"><div class="fill" id="calFill"></div><div class="thr" id="calThr"></div></div>
+      <h2><span class="cno">1</span>音量</h2>
+      <div class="bigMeter" id="calMeter"></div>
       <div class="row"><span class="lab">目前</span><span id="calDb" class="val"></span><span class="lab">門檻</span><span id="calThrV" class="val"></span></div>
       <div class="row"><button id="btnAuto" class="primary">自動設定門檻</button><span id="autoMsg" class="note">先用上課的音量播音樂，大家安靜 2 秒。</span></div>
       <div class="lamps"><div class="lamp blow" id="lampBlow">吹</div><div class="lamp clap" id="lampClap">拍</div></div>
       <div id="lastSound" class="note" style="font-size:22px">上一個聲音：—</div>
-      <div class="row"><button class="btnBlow" id="calKeyBlow">測試「吹」（空白鍵）</button><button class="btnClap" id="calKeyClap">測試「拍」（J）</button></div>
+      <div class="row" style="gap:20px"><button class="gq md blow" id="calKeyBlow">測試吹<kbd>空白鍵</kbd></button><button class="gq md clap" id="calKeyClap">測試拍<kbd>J</kbd></button></div>
     </div>
     <div class="card">
-      <h2>調整</h2>
+      <h2><span class="cno">2</span>調整</h2>
       <div class="lab">收音門檻 <span id="vThr" class="val"></span></div>
       <input id="thr" type="range" min="-80" max="-10" step="1">
       <div class="lab">延遲校正（吹了覺得被判太晚就調大） <span id="vLat" class="val"></span></div>
@@ -291,31 +372,33 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
 <!-- ============ 遊戲畫面 ============ -->
 <section id="scrGame" class="screen">
   <div id="hud">
-    <div><div class="lab">準確率</div><div id="accBig">—</div></div>
-    <div id="accSub"></div>
-    <div id="timeLeft" style="font-size:24px;color:var(--muted)"></div>
+    <div class="ring"><svg viewBox="-70 -70 140 140" width="120" height="120" aria-hidden="true"><circle r="58" class="ringBg"/><circle r="58" class="ringFg" id="accRing"/></svg><div id="accBig">—</div></div>
+    <div><div class="ringLab">準確率</div><div id="accSub"></div></div>
+    <span style="flex:1"></span>
+    <div id="timeLeft" style="font-size:26px;font-weight:800"></div>
   </div>
-  <div id="stageWrap"><canvas id="stage"></canvas><div id="pauseOverlay" class="hide">暫停中（按 P 繼續）</div></div>
+  <div id="stageWrap"><canvas id="stage"></canvas><div id="pauseOverlay" class="hide"><div class="pcard"><div class="pt" id="pTitle">暫停中</div><div class="note" style="font-size:22px">按 <kbd>P</kbd> 或「繼續」再開始</div><div class="row"><button id="pResume" class="primary big">繼續</button><button id="pStop" class="tile" data-icon="stop">停止</button></div></div></div></div>
   <div id="gameBar">
     <div id="levelBox">
-      <div class="meter"><div class="fill" id="gFill"></div><div class="thr" id="gThr"></div></div>
-      <div id="micOff" class="micOff hide">🎤 麥克風沒開<small class="mlong">（可用空白鍵／J 鍵玩）</small><small class="mshort">用右邊按鈕玩</small></div>
-      <div class="heard"><span class="hl">聽到：</span><b id="hBlow" style="background:var(--blow);color:#2A1500">吹</b> <b id="hClap" style="background:var(--clap)">拍</b></div>
+      <div id="meterBox"><div class="meter" id="gMeter"></div>
+        <div id="micOff" class="micOff hide">🎤 麥克風沒開<small class="mlong">（可用空白鍵／J 鍵玩）</small><small class="mshort">用右邊按鈕玩</small></div></div>
+      <div class="heard"><span class="hl">聽到：</span><b id="hBlow" class="lamp sm blow">吹</b><b id="hClap" class="lamp sm clap">拍</b></div>
     </div>
-    <button class="btnBlow big" id="gBlow">吹</button>
-    <button class="btnClap big" id="gClap">拍</button>
-    <button class="big ico" id="gPause" title="暫停（P）">⏸<span class="t"> 暫停</span></button>
-    <button class="big ico" id="gStop" title="停止">⏹<span class="t"> 停止</span></button>
-    <button id="btnFull2" title="全螢幕">⛶</button>
+    <button class="gq blow" id="gBlow">吹<kbd>空白鍵</kbd></button>
+    <button class="gq clap" id="gClap">拍<kbd>J</kbd></button>
+    <button class="tile" id="gPause" data-icon="pause">暫停</button>
+    <button class="tile" id="gStop" data-icon="stop">停止</button>
+    <button class="tile" id="btnFull2" data-icon="full">全螢幕</button>
   </div>
 </section>
 
 <!-- ============ 結果畫面 ============ -->
 <section id="scrResult" class="screen">
 <div class="wrap" style="text-align:center">
-  <div class="lab" style="font-size:28px;margin-top:10px">這一局的準確率</div>
-  <div id="resPct">0%</div>
+  <div class="stars" id="resStars"></div>
   <div id="resMsg"></div>
+  <div class="lab" style="font-size:26px">這一局的準確率</div>
+  <div id="resPct">0%</div>
   <div class="resLine" id="resCount"></div>
   <div class="resLine" id="resTimes"></div>
   <div class="card" style="max-width:760px;margin:16px auto;text-align:left">
@@ -324,9 +407,9 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
     <div id="upStatus" style="font-size:22px;font-weight:800"></div>
   </div>
   <div class="row" style="justify-content:center">
-    <button id="btnAgain" class="primary big">↻ 再玩一次</button>
-    <button id="btnAgainNew" class="big">🎲 換一組再玩</button>
-    <button id="btnBack" class="big">← 回設定</button>
+    <button id="btnAgain" class="primary big">再玩一次</button>
+    <button id="btnAgainNew" class="tile" data-icon="dice">換一組再玩</button>
+    <button id="btnBack" class="tile" data-icon="back">回設定</button>
   </div>
 </div>
 </section>
@@ -343,9 +426,10 @@ h2{margin:0 0 10px;font-size:24px;color:var(--frame)}
   <div class="lab">場域</div>
   <input id="mVenue" list="venueList" style="width:100%;font-size:26px" placeholder="例如：○○社區關懷據點">
   <div class="lab" style="margin-top:14px">長輩人數</div>
-  <div class="counter"><button id="mMinus">－</button><div class="num" id="mPeople">10</div><button id="mPlus">＋</button></div>
+  <div class="counter"><button id="mMinus" aria-label="減少">－</button><div class="num" id="mPeople">10</div><button id="mPlus" aria-label="增加">＋</button></div>
+  <div class="qk" id="mQuick"><span class="lab">常用人數：</span><button data-n="5">5</button><button data-n="10">10</button><button data-n="15">15</button><button data-n="20">20</button><button data-n="25">25</button><button data-n="30">30</button></div>
   <div id="mMsg" class="warn"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="mCancel">取消</button><button id="mOk" class="primary big">確定，開始</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="mCancel" class="tile" data-icon="back">取消</button><button id="mOk" class="primary big">確定，開始</button></div>
 </div></div>
 <div id="toast"></div>
 
@@ -371,11 +455,86 @@ const save = () => localStorage.setItem('kz_settings', JSON.stringify(S));
 const SELFTEST = /[?&]selftest/.test(location.search);
 let sessionInfoSet = false;   // 這次打開網頁後是否填過場域
 
+/* ---------- 外觀：顏色（從 CSS 變數讀，畫布也用同一套）、圖示、按鈕裝飾 ---------- */
+const P = {};
+(function readPal(){ const cs = getComputedStyle(document.documentElement);
+  ['bg','panel','surface2','text','muted','frame','on-frame','blow','on-blow','blow-tail','clap','on-clap','lane','lane-edge','outline','great','good','miss','warn']
+    .forEach(k => P[k] = cs.getPropertyValue('--'+k).trim()); })();
+const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+const sv = inner => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+const STK = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const ICON = {
+  play: sv('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'),
+  arrow: sv(`<path d="M5 12h13M12 5l7 7-7 7" ${STK}/>`),
+  full: sv(`<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" ${STK}/>`),
+  mic: sv(`<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" ${STK}/>`),
+  back: sv(`<path d="M19 12H6M11 5l-7 7 7 7" ${STK}/>`),
+  pause: sv('<rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/>'),
+  stop: sv('<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>'),
+  dice: sv(`<rect x="3.5" y="3.5" width="17" height="17" rx="4" ${STK}/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/>`),
+};
+function setTile(el, ic, text){ el.innerHTML = ICON[ic] + `<span>${text}</span>`; }
+function decorate(){
+  document.querySelectorAll('button[data-icon]').forEach(b => setTile(b, b.dataset.icon, b.textContent.trim()));
+  document.querySelectorAll('button.big').forEach(b => b.insertAdjacentHTML('beforeend', `<span class="arr">${ICON.arrow}</span>`));
+  $('pTitle').innerHTML = ICON.pause + ' 暫停中';
+}
+// 滑桿改成「－ 數值 ＋」：按鈕改原本 range 的值，再送出 input／change 事件，原本的程式照常運作
+function buildSteppers(){
+  document.querySelectorAll('input[type=range]').forEach(inp=>{
+    const box = document.createElement('div'); box.className = 'stp';
+    const mk = (txt, dir)=>{
+      const b = document.createElement('button'); b.type='button'; b.textContent=txt; b.setAttribute('aria-label', dir>0?'增加':'減少');
+      let tm = null;
+      const once = ()=>{ const before = inp.value; dir>0 ? inp.stepUp() : inp.stepDown();
+        if (inp.value !== before){ inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); }
+        refreshStepper(inp); };
+      const stop = ()=>{ clearTimeout(tm); tm=null; };
+      // 按下不取得焦點：之後按空白鍵測試「吹」時，不會順便再按到這顆
+      b.onpointerdown = e=>{ e.preventDefault(); if (b.disabled) return; once(); stop(); tm = setTimeout(function again(){ once(); tm = setTimeout(again, 90); }, 450); };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
+      b.onclick = e=>{ if (e.detail===0) once(); };   // 鍵盤（Tab 到這顆再按 Enter）
+      return b;
+    };
+    const mid = document.createElement('div'); mid.className = 'stv';
+    const lab = inp.previousElementSibling, val = lab && lab.querySelector('.val');
+    if (val) mid.appendChild(val); else mid.dataset.fmt = 'pct';
+    box.append(mk('－',-1), mid, mk('＋',1));
+    inp.after(box); inp.classList.add('stepped'); inp._stp = box;
+    refreshStepper(inp);
+  });
+}
+function refreshStepper(inp){
+  const box = inp._stp; if (!box) return;
+  const [minus, mid, plus] = box.children;
+  minus.disabled = +inp.value <= +inp.min; plus.disabled = +inp.value >= +inp.max;
+  if (mid.dataset.fmt==='pct') mid.textContent = Math.round(inp.value*100)+'%';
+}
+function refreshSteppers(){ document.querySelectorAll('input.stepped').forEach(refreshStepper); }
+// 音量條：一格一格的燈，超過門檻的格子變主色
+function buildMeter(el, n){ el.innerHTML = '<i></i>'.repeat(n) + '<div class="thr"><span>門檻 ▼</span></div>';
+  el._segs = [...el.querySelectorAll('i')]; el._thr = el.querySelector('.thr'); el._k = ''; }
+function setMeter(el, lvPct, thrPct){
+  const n = el._segs.length, f = Math.round(lvPct/100*n), t = Math.round(thrPct/100*n), k = f+'/'+t;
+  if (k===el._k) return; el._k = k;
+  el._segs.forEach((s,i)=> s.className = (i<f?'f':'') + (i>=t?' over':''));
+  el._thr.style.left = (t/n*100)+'%';
+}
+function starSVG(on){ return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" style="fill:${on?'var(--great)':'none'};stroke:${on?'var(--outline)':'var(--muted)'};stroke-width:1.4;stroke-linejoin:round;${on?'':'stroke-dasharray:2 1.5'}"/></svg>`; }
+
 function toast(msg, ms=2500){ const t=$('toast'); t.textContent=msg; t.style.display='block'; layoutToast(); clearTimeout(toast._h); toast._h=setTimeout(()=>{ t.style.display='none'; layoutToast(); }, ms); }
 // 場域視窗開著且有提示時，視窗往下讓出提示框的高度，兩個不重疊
+// 空間不夠（手機）就先收起提示，等視窗關掉再顯示
 function layoutToast(){
-  const t=$('toast'), m=$('modal');
-  m.style.paddingTop = (m.classList.contains('show') && t.style.display==='block') ? (t.offsetHeight+24)+'px' : '';
+  const t=$('toast'), m=$('modal'); m.style.paddingTop='';
+  if (!m.classList.contains('show') || t.style.display!=='block') return;
+  const need = t.offsetHeight+24, card = m.querySelector('.card');
+  if (card.scrollHeight + need + 20 <= innerHeight) m.style.paddingTop = need+'px';
+  else { toast._later = t.textContent; t.style.display='none'; }
+}
+function closeModal(){
+  $('modal').classList.remove('show'); layoutToast();
+  if (toast._later){ const msg = toast._later; toast._later = null; toast(msg, 5000); }
 }
 function renderMicOff(){ $('micOff').classList.toggle('hide', micState==='on'); }
 function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show', s.id===id)); updateYtBox(); }
@@ -705,7 +864,7 @@ function renderSetup(){
   $('vLen').textContent = fmtLen(+S.lenSec) + (S.lenSec>=330 && S.source==='metro' ? '（節拍器時為 3 分鐘）' : '');
   $('vRoll').textContent = S.rollCount+' 下';
   $('venueList').innerHTML = S.venues.map(v=>`<option value="${v.replace(/"/g,'&quot;')}">`).join('');
-  updateYtBox(); renderQueueInfo();
+  updateYtBox(); renderQueueInfo(); refreshSteppers();
 }
 function refreshChart(){
   chart = genChart(S, songDuration());
@@ -717,13 +876,16 @@ function drawPreview(){
   const cv = $('preview'), dpr = window.devicePixelRatio||1, w = cv.clientWidth, h = cv.clientHeight;
   if (!w) return;
   cv.width = w*dpr; cv.height = h*dpr; const g = cv.getContext('2d'); g.scale(dpr,dpr);
-  g.fillStyle='#3B1E5C'; g.fillRect(0,0,w,h);
-  const t0 = chart.start, t1 = Math.max(chart.end, t0+1), X = t => 6 + (t-t0)/(t1-t0)*(w-12);
+  g.fillStyle=P.lane; g.fillRect(0,0,w,h);
+  const t0 = chart.start, t1 = Math.max(chart.end, t0+1), X = t => 8 + (t-t0)/(t1-t0)*(w-16);
+  g.strokeStyle = P.outline; g.lineWidth = 1.5;
   for (const n of chart.notes){
-    g.fillStyle = n.type==='blow' ? '#FF8A1F' : '#2F8CFF';
-    if (n.kind==='long'){ g.fillRect(X(n.t), h/2-6, Math.max(3, X(n.endT)-X(n.t)), 12); }
-    else if (n.kind==='roll'){ g.globalAlpha=.6; g.fillRect(X(n.t), h/2-18, Math.max(3, X(n.endT)-X(n.t)), 36); g.globalAlpha=1; }
-    else g.fillRect(X(n.t)-1.5, h/2-14, 3, 28);
+    const B = n.type==='blow', x = X(n.t), wd = Math.max(6, X(n.endT)-x);
+    g.fillStyle = B ? P.blow : P.clap;
+    if (n.kind==='long'){ roundRect(g, x, h/2-7, wd, 14, Math.min(7, wd/2)); g.fill(); g.stroke(); }
+    else if (n.kind==='roll'){ g.globalAlpha=.55; g.fillRect(x, h/2-18, wd, 36); g.globalAlpha=1; g.strokeRect(x, h/2-18, wd, 36); }
+    else if (B){ g.beginPath(); g.arc(x, h/2, 6, 0, 7); g.fill(); g.stroke(); }     // 吹＝圓
+    else { g.fillRect(x-5.5, h/2-5.5, 11, 11); g.strokeRect(x-5.5, h/2-5.5, 11, 11); }  // 拍＝方
   }
 }
 function bindSetup(){
@@ -811,12 +973,13 @@ function renderCal(){
   $('thr').value=S.thr; $('latency').value=S.latency; $('flatThr').value=S.flatThr; $('blowMin').value=S.blowMin;
   $('vThr').textContent=S.thr+' dB'; $('vLat').textContent=S.latency+' 毫秒'; $('vFlat').textContent=(+S.flatThr).toFixed(2); $('vBlowMin').textContent=S.blowMin+' 毫秒';
   $('calThrV').textContent = S.thr+' dB';
+  refreshSteppers();
 }
 const dbPct = db => Math.max(0, Math.min(100, (db+90)/90*100));
 function calLoop(){
   if (!calOpen) return;
   const lv = Det.level;
-  $('calFill').style.width = dbPct(lv)+'%'; $('calThr').style.left = dbPct(S.thr)+'%';
+  setMeter($('calMeter'), dbPct(lv), dbPct(S.thr));
   $('calDb').textContent = (lv<-119?'—':lv.toFixed(0)+' dB');
   if (autoTh){ autoTh.v.push(lv); if (performance.now()-autoTh.t0 > 2000) finishAuto(); }
   requestAnimationFrame(calLoop);
@@ -897,7 +1060,7 @@ async function startGame(newSeed){
        hits:0, judged:0, blows:0, claps:0, popups:[], heard:{blow:0,clap:0}, finished:false,
        meta:{mode:S.mode, diff:S.diff, song: S.source==='yt' ? (ytTitle||S.ytUrl) : S.source==='file' ? S.fileName : '節拍器',
              bpm:S.bpm, seed:S.seed, len:lenLabel}};
-  showScreen('scrGame'); $('pauseOverlay').classList.add('hide'); setPauseLabel(false); renderMicOff();
+  showScreen('scrGame'); $('pauseOverlay').classList.add('hide'); setTile($('gPause'),'pause','暫停'); renderMicOff();
   resizeStage();
   Clock.mode = S.source; Clock.running=false; Clock.heldM = c.start;
   if (S.source==='metro'){
@@ -917,7 +1080,7 @@ function pauseGame(){
   if (!G || !G.running) return;
   G.paused = !G.paused;
   $('pauseOverlay').classList.toggle('hide', !G.paused);
-  setPauseLabel(G.paused);
+  setTile($('gPause'), G.paused?'play':'pause', G.paused?'繼續':'暫停');
   if (G.paused){
     Clock.hold();
     if (S.source==='metro') stopClicks();
@@ -929,7 +1092,6 @@ function pauseGame(){
     else ytPlayer.playVideo();
   }
 }
-function setPauseLabel(p){ $('gPause').innerHTML = p ? '▶<span class="t"> 繼續</span>' : '⏸<span class="t"> 暫停</span>'; }
 function stopMedia(){
   stopClicks();
   try { audioEl.pause(); } catch(e){}
@@ -942,12 +1104,12 @@ function finishGame(){
   // 還在進行中的長音／連續用目前狀況結算
   showResult();
 }
-function popup(text, color, size=56){ G.popups.push({text, color, size, t0:performance.now()}); }
+function popup(text, kind, size=56){ G.popups.push({text, kind, size, t0:performance.now()}); }
 function markHit(n, grade){
   n.state=2; n.grade=grade; n.hitAt=performance.now(); G.hits++; G.judged++;
-  popup(grade==='great'?'太棒了':'很好', grade==='great'?'#FFE45C':'#7DE38B');
+  popup(grade==='great'?'太棒了':'很好', grade);
 }
-function markMiss(n, text){ n.state=3; n.hitAt=performance.now(); G.judged++; popup(text||'錯過', '#BBAED0', text?52:48); }
+function markMiss(n, text){ n.state=3; n.hitAt=performance.now(); G.judged++; popup(text||'錯過', 'miss', text?52:48); }
 
 function gameOnEvent(e){
   if (!G || !G.running || G.paused) return;
@@ -961,7 +1123,7 @@ function gameOnEvent(e){
     for (const n of G.notes){
       if (n.kind!=='roll' || n.state>=2) continue;
       if (ts >= n.t - W.good && ts <= n.endT){
-        if (n.type!==type){ popup(n.type==='clap'?'這個要拍手喔':'這個要吹喔', '#FFB4A8', 48); return; }
+        if (n.type!==type){ popup(n.type==='clap'?'這個要拍手喔':'這個要吹喔', 'warn', 48); return; }
         n.hits++; n.state=1;
         if (n.hits >= n.count) markHit(n, 'great');
         return;
@@ -979,7 +1141,7 @@ function gameOnEvent(e){
       if (best.kind==='tap') markHit(best, bd<=W.great?'great':'good');
       else { best.state=1; best.holdId=e.id; best.holdStart=ts; best.grade = bd<=W.great?'great':'good'; }
     } else if (wrong){
-      popup(wrong.type==='clap'?'這個要拍手喔':'這個要吹喔', '#FFB4A8', 48);
+      popup(wrong.type==='clap'?'這個要拍手喔':'這個要吹喔', 'warn', 48);
     }
   } else if (e.kind==='end'){
     for (const n of G.notes){
@@ -1018,14 +1180,28 @@ function resizeStage(){
 window.addEventListener('resize', ()=>{ if (G) resizeStage(); });
 function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 function star(g,x,y,r1,r2,pts){ g.beginPath(); for(let i=0;i<pts*2;i++){ const r=i%2?r2:r1, a=-Math.PI/2+i*Math.PI/pts; g.lineTo(x+r*Math.cos(a), y+r*Math.sin(a)); } g.closePath(); }
+// 吹＝圓形、拍＝圓角方形，裡面寫字
 function drawNoteShape(type, x, y, r, label){
-  const g = g2;
-  if (type==='blow'){ g.fillStyle='#FF8A1F'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.lineWidth=5; g.strokeStyle='#FFF1D6'; g.stroke(); }
-  else { g.fillStyle='#2F8CFF'; roundRect(g, x-r, y-r, 2*r, 2*r, r*0.25); g.fill(); g.lineWidth=5; g.strokeStyle='#E6F1FF'; g.stroke(); }
-  g.fillStyle = type==='blow' ? '#2A1500' : '#fff';
-  g.font = `900 ${Math.round(r*1.05)}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+  const g = g2, B = type==='blow';
+  g.fillStyle = B ? P.blow : P.clap;
+  if (B){ g.beginPath(); g.arc(x,y,r,0,7); } else roundRect(g, x-r, y-r, 2*r, 2*r, r*0.25);
+  g.fill(); g.lineWidth=5; g.strokeStyle=P.outline; g.stroke();
+  g.fillStyle = B ? P['on-blow'] : P['on-clap'];
+  g.font = `900 ${Math.round(r*1.05)}px ${FONT}`;
   g.textAlign='center'; g.textBaseline='middle'; g.fillText(label, x, y+2);
 }
+// 判定字前面的圖示：★ 太棒了、● 很好、✕ 錯過、! 吹拍弄反（不看顏色也知道好壞）
+function popIcon(g, kind, x, y, s, col){
+  g.lineJoin='round'; g.lineCap='round'; g.fillStyle=col;
+  const halo = ()=>{ g.strokeStyle=P.bg; g.lineWidth=8; g.stroke(); };
+  if (kind==='great'){ star(g,x,y,s,s*0.45,5); halo(); g.fill(); }
+  else if (kind==='good'){ g.beginPath(); g.arc(x,y,s*0.62,0,7); halo(); g.fill(); }
+  else if (kind==='miss'){ const d=s*0.55; g.beginPath(); g.moveTo(x-d,y-d); g.lineTo(x+d,y+d); g.moveTo(x+d,y-d); g.lineTo(x-d,y+d);
+    g.strokeStyle=P.bg; g.lineWidth=s*0.34+8; g.stroke(); g.strokeStyle=col; g.lineWidth=s*0.34; g.stroke(); }
+  else { g.beginPath(); g.arc(x,y,s*0.78,0,7); halo(); g.fill();
+    g.fillStyle=P.bg; g.font=`900 ${Math.round(s*1.15)}px ${FONT}`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('!', x, y+2); }
+}
+const RING_C = 2*Math.PI*58;
 function frame(){
   if (!G) return;
   tick();
@@ -1033,11 +1209,11 @@ function frame(){
   const now = Clock.now(), lat = S.latency/1000;
   g.clearRect(0,0,w,h);
   const laneH = Math.min(h*0.62, 240), y = h*0.52, jx = Math.max(110, w*0.16), r = laneH*0.3;
-  g.fillStyle='#2A1446'; g.fillRect(0, y-laneH/2, w, laneH);
-  g.fillStyle='#4C2A73'; g.fillRect(0, y-laneH/2, w, 6); g.fillRect(0, y+laneH/2-6, w, 6);
-  // 判定圈
-  g.lineWidth=8; g.strokeStyle='#F6C445'; g.beginPath(); g.arc(jx,y,r*1.18,0,7); g.stroke();
-  g.lineWidth=3; g.strokeStyle='#FFF8E6'; g.beginPath(); g.arc(jx,y,r*0.9,0,7); g.stroke();
+  g.fillStyle=P.lane; g.fillRect(0, y-laneH/2, w, laneH);
+  g.fillStyle=P['lane-edge']; g.fillRect(0, y-laneH/2, w, 6); g.fillRect(0, y+laneH/2-6, w, 6);
+  // 判定圈：外圈主色、內圈細線
+  g.lineWidth=9; g.strokeStyle=P.frame; g.beginPath(); g.arc(jx,y,r*1.18,0,7); g.stroke();
+  g.lineWidth=3; g.strokeStyle=P.text; g.beginPath(); g.arc(jx,y,r*0.9,0,7); g.stroke();
   const X = t => jx + (t - now)/G.lead*(w - jx + r);
   // 標記（後面的先畫）
   for (let i=G.notes.length-1; i>=0; i--){
@@ -1045,33 +1221,35 @@ function frame(){
     if (n.t - now > G.lead*1.05) continue;
     if (n.state===2 || n.state===3){
       const a = (performance.now()-n.hitAt)/300;
-      if (n.state===2 && a<1){ g.globalAlpha=1-a; g.lineWidth=8; g.strokeStyle='#FFE45C'; g.beginPath(); g.arc(jx,y,r*(1.2+a*0.8),0,7); g.stroke(); g.globalAlpha=1; }
+      if (n.state===2 && a<1){ g.globalAlpha=1-a; g.lineWidth=8; g.strokeStyle=P.frame; g.beginPath(); g.arc(jx,y,r*(1.2+a*0.8),0,7); g.stroke(); g.globalAlpha=1; }
       continue;
     }
     if (n.kind==='tap'){ const x=X(n.t); if (x < -r) continue; drawNoteShape(n.type, x, y, r, n.type==='blow'?'吹':'拍'); }
     else if (n.kind==='long'){
       const hx = n.state===1 ? jx : X(n.t), ex = Math.max(hx, X(n.endT));
-      g.fillStyle='#C45E00'; roundRect(g, hx, y-r*0.55, ex-hx, r*1.1, r*0.55); g.fill();
-      if (n.state===1){   // 吹的時候：尾巴發亮，下方進度條填滿
-        g.fillStyle='#FFE45C'; g.globalAlpha=0.45; roundRect(g, hx, y-r*0.35, Math.max(0,ex-hx), r*0.7, r*0.35); g.fill(); g.globalAlpha=1;
-        g.fillRect(jx-r, y+r*1.35, 2*r*n.fill, 10);
-        g.strokeStyle='#FFF8E6'; g.lineWidth=2; g.strokeRect(jx-r, y+r*1.35, 2*r, 10);
+      g.fillStyle=P['blow-tail']; roundRect(g, hx, y-r*0.55, ex-hx, r*1.1, r*0.55); g.fill();
+      g.lineWidth=3; g.strokeStyle=P.outline; g.stroke();
+      if (n.state===1){   // 吹的時候：尾巴變深，下方進度條填滿
+        g.fillStyle=P.blow; g.globalAlpha=0.8; roundRect(g, hx, y-r*0.35, Math.max(0,ex-hx), r*0.7, r*0.35); g.fill(); g.globalAlpha=1;
+        g.fillStyle=P.frame; g.fillRect(jx-r, y+r*1.35, 2*r*n.fill, 10);
+        g.strokeStyle=P.text; g.lineWidth=2; g.strokeRect(jx-r, y+r*1.35, 2*r, 10);
       }
       drawNoteShape('blow', hx, y, r, '吹');
-      g.fillStyle='#FFF8E6'; g.font='800 22px sans-serif'; g.textAlign='left'; g.fillText('長吹', hx+r+8, y-r-4);
+      g.fillStyle=P.text; g.font=`800 22px ${FONT}`; g.textAlign='left'; g.textBaseline='middle'; g.fillText('長吹', hx+r+8, y-r-4);
     }
     else if (n.kind==='roll'){
+      // 連續：幾個標記疊在一起（剩幾下就疊幾個，最多 3 個），右上角寫 ×還剩幾下
       const active = now - lat >= n.t - G.win.good;
       const x = active ? jx : X(n.t); if (x < -r*2) continue;
-      const grow = 1 + 0.12*n.hits, blink = active ? 0.75+0.25*Math.sin(performance.now()/90) : 1;
-      g.globalAlpha = blink;
-      g.fillStyle = n.type==='blow' ? '#FF8A1F' : '#2F8CFF';
-      star(g, x, y, r*1.35*grow, r*0.85*grow, 8); g.fill(); g.lineWidth=5; g.strokeStyle='#fff'; g.stroke();
+      const left = Math.max(0, n.count-n.hits), k = Math.max(1, Math.min(3, left)), off = r*0.32, rr = r*0.92;
+      g.globalAlpha = active ? 0.8+0.2*Math.sin(performance.now()/90) : 1;
+      for (let j=k-1; j>=0; j--) drawNoteShape(n.type, x + j*off, y, rr, n.type==='blow'?'吹':'拍');
       g.globalAlpha = 1;
-      g.fillStyle = n.type==='blow' ? '#2A1500' : '#fff'; g.textAlign='center'; g.textBaseline='middle';
-      g.font = `900 ${Math.round(r*1.1)}px sans-serif`; g.fillText(String(n.count-n.hits), x, y+2);
-      g.fillStyle='#FFF8E6'; g.font='800 24px "PingFang TC",sans-serif';
-      g.fillText(n.type==='blow'?'連續吹':'連續拍', x, y - r*1.35*grow - 18);
+      const bx = x + (k-1)*off + rr*0.85, by = y - rr*0.85, br = r*0.46;
+      g.fillStyle=P.frame; g.beginPath(); g.arc(bx,by,br,0,7); g.fill(); g.lineWidth=3; g.strokeStyle=P.outline; g.stroke();
+      g.fillStyle=P['on-frame']; g.font=`900 ${Math.round(br*0.95)}px ${FONT}`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('×'+left, bx, by+1);
+      g.fillStyle=P.text; g.font=`800 24px ${FONT}`;
+      g.fillText(n.type==='blow'?'連續吹':'連續拍', x + (k-1)*off/2, y - rr - 22);
     }
   }
   // 準備提示
@@ -1080,32 +1258,35 @@ function frame(){
     // 放在判定圈右邊的空間置中；窄螢幕放不下就把字縮小，不壓到判定圈
     const msg = Clock.running ? `準備…${Math.ceil(first.t-now)}` : '音樂載入中…';
     const left = jx + r*1.18 + 16, room = w - left - 12;
-    g.font='900 56px "PingFang TC",sans-serif';
+    g.font=`900 56px ${FONT}`;
     const fs = Math.max(20, Math.min(56, Math.floor(56*room/g.measureText(msg).width)));
-    g.fillStyle='#FFF8E6'; g.font=`900 ${fs}px "PingFang TC",sans-serif`; g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle=P.text; g.font=`900 ${fs}px ${FONT}`; g.textAlign='center'; g.textBaseline='middle';
     const tw = g.measureText(msg).width, x = Math.min(w-12-tw/2, Math.max(left+tw/2, w*0.58));
     g.fillText(msg, x, y);
   }
-  // 判定字
-  const pn = performance.now();
+  // 判定字（圖示＋字）
+  const pn = performance.now(), PCOL = {great:P.great, good:P.good, miss:P.miss, warn:P.warn};
   G.popups = G.popups.filter(p => pn - p.t0 < 900);
-  G.popups.forEach((p,i)=>{
-    const a = (pn-p.t0)/900;
-    g.globalAlpha = 1-a*a; g.fillStyle=p.color; g.font=`900 ${p.size}px "PingFang TC","Noto Sans TC",sans-serif`;
-    g.textAlign='center'; g.textBaseline='middle';
-    g.strokeStyle='#1A0C2E'; g.lineWidth=8; const ty = y - laneH/2 - 10 - a*30 - (G.popups.length-1-i)*0;
-    const tx = jx + 40 + Math.min(w*0.2, 120);
-    g.strokeText(p.text, tx, Math.max(p.size/2+4, ty)); g.fillText(p.text, tx, Math.max(p.size/2+4, ty));
+  G.popups.forEach(p=>{
+    const a = (pn-p.t0)/900, col = PCOL[p.kind] || P.text;
+    g.globalAlpha = 1-a*a;
+    const ty = Math.max(p.size/2+4, y - laneH/2 - 10 - a*30), tx = jx + 40 + Math.min(w*0.2, 120);
+    g.font=`900 ${p.size}px ${FONT}`;
+    const s = p.size*0.42, gap = s*2.5, tw = g.measureText(p.text).width, x0 = tx - (tw+gap)/2;
+    popIcon(g, p.kind, x0 + s, ty, s, col);
+    g.font=`900 ${p.size}px ${FONT}`; g.textAlign='left'; g.textBaseline='middle'; g.lineJoin='round';
+    g.strokeStyle=P.bg; g.lineWidth=8; g.strokeText(p.text, x0+gap, ty); g.fillStyle=col; g.fillText(p.text, x0+gap, ty);
     g.globalAlpha=1;
   });
-  // 進度條
+  // 進度條（細條）
   const prog = Math.max(0, Math.min(1, (now-G.start)/(G.end-G.start)));
-  g.fillStyle='#140826'; g.fillRect(0,h-10,w,10); g.fillStyle='#F6C445'; g.fillRect(0,h-10,w*prog,10);
-  // HUD
+  g.fillStyle=P.surface2; g.fillRect(0,h-10,w,10); g.fillStyle=P.frame; g.fillRect(0,h-10,w*prog,10);
+  // HUD：準確率圓環
   $('accBig').textContent = G.judged ? Math.round(G.hits/G.judged*100)+'%' : '—';
+  $('accRing').setAttribute('stroke-dasharray', `${(RING_C*(G.judged ? G.hits/G.judged : 0)).toFixed(1)} 999`);
   $('accSub').textContent = `準確 ${G.hits} ／ 已過 ${G.judged} ／ 共 ${G.notes.length}`;
   const left = Math.max(0, G.end-now); $('timeLeft').textContent = `剩 ${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`;
-  $('gFill').style.width = dbPct(Det.level)+'%'; $('gThr').style.left = dbPct(S.thr)+'%';
+  setMeter($('gMeter'), dbPct(Det.level), dbPct(S.thr));
   $('hBlow').classList.toggle('lit', pn - G.heard.blow < 300);
   $('hClap').classList.toggle('lit', pn - G.heard.clap < 300);
   renderMicOff();
@@ -1120,6 +1301,7 @@ function cheer(p){ return p>=90?'卡祖笛大師！':p>=70?'節奏好手！':p>=
 function showResult(){
   const pct = G.judged ? Math.round(G.hits/G.judged*100) : 0;
   $('resPct').textContent = pct+'%'; $('resMsg').textContent = cheer(pct);
+  const nStar = pct>=90?3:pct>=70?2:pct>=40?1:0; $('resStars').innerHTML = [0,1,2].map(i=>starSVG(i<nStar)).join('');
   $('resCount').textContent = `準確 ${G.hits} 個 ／ 總共 ${G.judged} 個`;
   $('resTimes').textContent = S.mode==='adv' ? `這局吹了 ${G.blows} 次、拍了 ${G.claps} 次` : `這局吹了 ${G.blows} 次`;
   $('resVenue').value = S.venue; $('resPeople').value = S.people;
@@ -1170,16 +1352,20 @@ function editRecord(){
 function rememberVenue(v){ if (v && !S.venues.includes(v)){ S.venues.unshift(v); S.venues = S.venues.slice(0,30); } renderSetup(); }
 function askSession(){
   return new Promise(res=>{
-    $('mVenue').value = S.venue; let n = S.people||10; $('mPeople').textContent = n; $('mMsg').textContent='';
+    let n = S.people||10;
+    const quick = [...document.querySelectorAll('#mQuick button')];
+    const show = ()=>{ $('mPeople').textContent = n; quick.forEach(b=> b.classList.toggle('on', +b.dataset.n===n)); };
+    $('mVenue').value = S.venue; show(); $('mMsg').textContent='';
     $('modal').classList.add('show'); layoutToast(); $('mVenue').focus();
-    $('mMinus').onclick = ()=>{ n=Math.max(1,n-1); $('mPeople').textContent=n; };
-    $('mPlus').onclick = ()=>{ n=Math.min(200,n+1); $('mPeople').textContent=n; };
-    $('mCancel').onclick = ()=>{ $('modal').classList.remove('show'); res(false); };
+    $('mMinus').onclick = ()=>{ n=Math.max(1,n-1); show(); };
+    $('mPlus').onclick = ()=>{ n=Math.min(200,n+1); show(); };
+    quick.forEach(b=> b.onclick = ()=>{ n=+b.dataset.n; show(); });
+    $('mCancel').onclick = ()=>{ closeModal(); res(false); };
     $('mOk').onclick = ()=>{
       const v = $('mVenue').value.trim();
       if (!v){ $('mMsg').textContent='請填場域'; return; }
       S.venue=v; S.people=n; rememberVenue(v); save(); sessionInfoSet=true;
-      $('modal').classList.remove('show'); res(true);
+      closeModal(); res(true);
     };
   });
 }
@@ -1189,7 +1375,8 @@ function bindResult(){
   $('btnAgainNew').onclick = ()=> startGame(true);
   $('btnBack').onclick = ()=>{ G=null; showScreen('scrSetup'); refreshChart(); };
   $('gPause').onclick = pauseGame;
-  $('gStop').onclick = ()=> finishGame();
+  $('gStop').onclick = $('pStop').onclick = ()=> finishGame();
+  $('pResume').onclick = pauseGame;
   const hold = (btn,type)=>{ btn.onpointerdown = e=>{ e.preventDefault(); fakeStart(type, performance.now()); };
     btn.onpointerup = btn.onpointerleave = ()=> fakeEnd(type, performance.now()); };
   hold($('gBlow'),'blow'); hold($('gClap'),'clap');
@@ -1290,6 +1477,7 @@ async function selfTest(){
 /* =========================================================
    開始
    ========================================================= */
+decorate(); buildSteppers(); buildMeter($('gMeter'), 12); buildMeter($('calMeter'), 20);
 bindSetup(); bindCal(); bindResult();
 renderSetup(); refreshChart(); flushQueue();
 if (S.source==='yt' && S.ytUrl) loadYouTube();
