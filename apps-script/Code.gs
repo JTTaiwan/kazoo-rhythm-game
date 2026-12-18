@@ -31,6 +31,11 @@ const COLUMNS = [
   ['拍手次數', '拍手次數', 'int'],
   ['紀錄編號', 'id', 'id'],
   ['最後更新', '', 'now'],
+  // 2026-12 新增：據點地址與位置（加在最後面，舊的欄位位置不變）
+  ['地址', '地址', 'text'],
+  ['緯度', '緯度', 'lat'],
+  ['經度', '經度', 'lng'],
+  ['位置誤差（公尺）', '位置誤差', 'int'],
 ];
 const ID_COL = COLUMNS.findIndex(c => c[2] === 'id') + 1;
 
@@ -133,6 +138,7 @@ function sheet_() {
     COLUMNS.forEach((c, i) => {
       const col = sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1);
       if (c[2] === 'date' || c[2] === 'now') col.setNumberFormat('yyyy/mm/dd hh:mm');
+      else if (c[2] === 'lat' || c[2] === 'lng') col.setNumberFormat('0.000000');
       else if (c[2] === 'pct') col.setNumberFormat('0%');
       else if (c[2] === 'text' || c[2] === 'id') col.setNumberFormat('@');   // 純文字，不讓試算表自動轉換
     });
@@ -140,7 +146,22 @@ function sheet_() {
     sh.setColumnWidth(2, 200);
     sh.setColumnWidth(6, 260);
   }
+  upgradeHeader_(sh);
   return sh;
+}
+
+// 舊版建的工作表欄位比較少：缺的欄名補在後面，並設好格式（已有的欄不動）
+function upgradeHeader_(sh) {
+  const have = sh.getLastColumn();
+  if (have >= COLUMNS.length) return;
+  if (sh.getMaxColumns() < COLUMNS.length) sh.insertColumnsAfter(sh.getMaxColumns(), COLUMNS.length - sh.getMaxColumns());
+  for (let i = have; i < COLUMNS.length; i++) {
+    const c = COLUMNS[i];
+    sh.getRange(1, i + 1).setValue(c[0]).setFontWeight('bold').setBackground('#F0E0C4');
+    const col = sh.getRange(2, i + 1, Math.max(1, sh.getMaxRows() - 1), 1);
+    if (c[2] === 'text') col.setNumberFormat('@');
+    else if (c[2] === 'lat' || c[2] === 'lng') col.setNumberFormat('0.000000');
+  }
 }
 
 function findRow_(sh, id) {
@@ -161,6 +182,11 @@ function convert_(col, rec) {
     const n = Number(v);
     if (v === '' || v == null || !isFinite(n) || n < 0 || n > 100000) return '';
     return kind === 'int' ? Math.round(n) : Math.round(n * 10) / 10;
+  }
+  if (kind === 'lat' || kind === 'lng') {
+    const n = Number(v), lim = kind === 'lat' ? 90 : 180;
+    if (v === '' || v == null || !isFinite(n) || Math.abs(n) > lim) return '';
+    return Math.round(n * 1e6) / 1e6;
   }
   if (kind === 'pct') {
     const n = parseFloat(String(v == null ? '' : v).replace('%', ''));

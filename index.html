@@ -18,17 +18,20 @@
    麥克風和 YouTube 在這個網址都能用。用完在終端機按 Ctrl+C 關掉。
 
 【上課流程】
-1. 設定畫面：選模式（基本款／進階版）、難度、音樂來源（YouTube／音樂檔／只有節拍器）。
-2. 第一次使用會先進「麥克風校正」：大家安靜，按「自動設定門檻」；吹吹看，「吹」燈會亮。
-3. 按「開始遊戲」→ 填場域與長輩人數（同一堂課只填一次）→ 開始。
-4. 結果畫面顯示準確率，可「再玩一次」。
+首頁有大的「開始遊戲」，下面三個按鈕：遊戲設定、麥克風設定、據點設定。
+1. 遊戲設定：選模式（基本款／進階版）、難度、音樂來源（YouTube／音樂檔／只有節拍器）、成績上傳。
+2. 麥克風設定：第一次使用會先進來。大家安靜，按「自動設定門檻」；吹吹看，「吹」燈會亮。
+   第一次允許麥克風後，瀏覽器會接著問「位置」，按允許就會記下這個據點的位置（只記上課電腦的位置）。
+3. 據點設定：據點名稱、地址（可不填）、長輩人數、位置。
+4. 按「開始遊戲」→ 確認據點與長輩人數（每次打開網頁後第一局問一次；先在據點設定填好就不問）→ 開始。
+5. 結果畫面顯示準確率，可「再玩一次」。
 
 【鍵盤】空白鍵 = 吹（按住 = 長吹）、J = 拍、P = 暫停／繼續。畫面上也有大按鈕。
 
 【自我測試】網址後面加 ?selftest（例如 http://localhost:8000/index.html?selftest），
    按「執行自我測試」，會用合成聲音（鋸齒波＝卡祖笛、短促雜音＝拍手）測偵測與判定，約 1 分半鐘。
 
-【成績】每局存在這台電腦的瀏覽器裡；設定畫面「成績上傳」填好上傳網址和密碼、按「測試上傳」確認後，
+【成績】每局存在這台電腦的瀏覽器裡；遊戲設定「成績上傳」填好上傳網址和密碼、按「測試上傳」確認後，
    會自動補傳到 Google 試算表。試算表那邊的設定見 apps-script/設定步驟.md。
 =============================================================
 -->
@@ -96,7 +99,7 @@ h1{margin:0;font-size:36px;color:var(--text);font-weight:900;line-height:1.2}
 h2{margin:0 0 10px;font-size:26px;color:var(--text);display:flex;align-items:center;gap:10px}
 .wrap{max-width:1200px;margin:0 auto;padding:18px 18px 40px}
 .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px}
 /* 設定卡片 C：左側色帶＋編號 */
 .card{background:var(--panel);border:2px solid var(--border);border-left:16px solid var(--frame);border-radius:20px;padding:16px 18px}
 .cno{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--frame);color:var(--on-frame);font-size:22px;flex:none}
@@ -194,6 +197,26 @@ button.gq.clap{background:var(--clap);color:var(--on-clap);border-radius:22px}
 /* 場域視窗開著時，提示框移到上方，視窗往下讓位（見 layoutToast） */
 #modal.show ~ #toast{top:12px;bottom:auto}
 #modal .card{max-height:calc(100% - 20px);overflow:auto}
+/* ---- 首頁：大的開始按鈕＋三個設定按鈕 ---- */
+.homeWrap{display:flex;flex-direction:column;align-items:center;gap:26px;min-height:100vh;justify-content:center;padding-top:10px}
+.homeTop{position:absolute;top:18px;right:18px}
+.homeTtl{padding:10px 40px 10px 12px} .homeTtl .logo{width:88px;height:88px} .homeTtl h1{font-size:52px} .homeTtl .sub{font-size:22px}
+button.big.homeStart{font-size:48px;min-height:128px;padding:10px 14px 10px 60px;gap:28px}
+button.big.homeStart .arr{width:96px;height:96px} button.big.homeStart .arr .ic{width:50px;height:50px}
+.homeVenue{font-size:26px;font-weight:800;color:var(--muted);text-align:center;margin-top:-8px}
+.homeVenue button{font-size:20px;min-height:44px;padding:2px 14px;margin-left:8px;vertical-align:middle}
+.homeMenu{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.homeMenu button.tile{width:180px;min-height:130px;font-size:24px;font-weight:800}
+.homeMenu button.tile .ic{width:48px;height:48px}
+@media (max-width:600px){
+  .homeTop{position:static;align-self:flex-end}
+  .homeWrap{justify-content:flex-start;gap:20px}
+  .homeTtl{padding:6px 20px 6px 8px} .homeTtl .logo{width:56px;height:56px} .homeTtl h1{font-size:32px} .homeTtl .sub{font-size:16px}
+  button.big.homeStart{font-size:34px;min-height:96px;padding:8px 10px 8px 36px;gap:16px}
+  button.big.homeStart .arr{width:72px;height:72px} button.big.homeStart .arr .ic{width:38px;height:38px}
+  .homeVenue{font-size:20px}
+  .homeMenu{gap:10px} .homeMenu button.tile{width:104px;min-height:104px;font-size:16px;white-space:nowrap} .homeMenu button.tile .ic{width:36px;height:36px}
+}
 /* ---- 窄螢幕：遊戲控制列維持一行 ---- */
 @media (max-width:1100px){
   #gameBar{gap:10px;padding:4px 12px 10px}
@@ -243,14 +266,29 @@ button.gq.clap{background:var(--clap);color:var(--on-clap);border-radius:22px}
 </head>
 <body>
 
-<!-- ============ 設定畫面 ============ -->
-<section id="scrSetup" class="screen show">
+<!-- ============ 首頁 ============ -->
+<section id="scrHome" class="screen show">
+<div class="wrap homeWrap">
+  <div class="homeTop"><button id="btnFull0" class="tile" data-icon="full">全螢幕</button></div>
+  <div class="ttl homeTtl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><div><h1>嗡嗡節拍站</h1><div class="sub">卡祖笛節奏遊戲 · 全班一起吹</div></div></div>
+  <button id="btnHomeStart" class="primary big homeStart">開始遊戲</button>
+  <div id="homeVenue" class="homeVenue"></div>
+  <div class="homeMenu">
+    <button id="btnGoSetup" class="tile" data-icon="gear">遊戲設定</button>
+    <button id="btnGoCal" class="tile" data-icon="mic">麥克風設定</button>
+    <button id="btnGoVenue" class="tile" data-icon="pin">據點設定</button>
+  </div>
+</div>
+</section>
+
+<!-- ============ 遊戲設定 ============ -->
+<section id="scrSetup" class="screen">
 <div class="wrap">
   <div class="topbar">
-    <div class="ttl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><div><h1>嗡嗡節拍站</h1><div class="sub">卡祖笛節奏遊戲 · 全班一起吹</div></div></div>
+    <div class="ttl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><h1>遊戲設定</h1></div>
     <span style="flex:1"></span>
+    <button id="btnSetupHome" class="tile" data-icon="back">回首頁</button>
     <button id="btnFull1" class="tile" data-icon="full">全螢幕</button>
-    <button id="btnGoCal" class="tile" data-icon="mic">麥克風校正</button>
     <button id="btnStart" class="primary big">開始遊戲</button>
   </div>
   <div id="stBox" class="card hide" style="margin-bottom:14px">
@@ -335,8 +373,8 @@ button.gq.clap{background:var(--clap);color:var(--on-clap);border-radius:22px}
 <section id="scrCal" class="screen">
 <div class="wrap">
   <div class="topbar">
-    <div class="ttl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><h1>麥克風校正</h1></div><span style="flex:1"></span>
-    <button id="btnCalBack" class="tile" data-icon="back">回設定</button>
+    <div class="ttl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><h1>麥克風設定</h1></div><span style="flex:1"></span>
+    <button id="btnCalBack" class="tile" data-icon="back">回首頁</button>
     <button id="btnCalStart" class="primary big">開始遊戲</button>
   </div>
   <div id="calFirst" class="card hide" style="margin-bottom:12px;font-size:24px">第一次使用，請先測一下麥克風：大家安靜，按「自動設定門檻」，再吹吹看。</div>
@@ -366,6 +404,41 @@ button.gq.clap{background:var(--clap);color:var(--on-clap);border-radius:22px}
         <div id="recMsg" class="note"></div>
       </div>
       <div class="row"><label><input type="checkbox" id="chkEcho"> 回音消除（喇叭放音樂時可試試）</label></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 據點設定 ============ -->
+<section id="scrVenue" class="screen">
+<div class="wrap">
+  <div class="topbar">
+    <div class="ttl"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" style="fill:var(--frame);stroke:var(--text);stroke-width:3"/><path d="M19 25q5 7 0 14M27 20q9 12 0 24M35 15q13 17 0 34" style="fill:none;stroke:var(--on-frame);stroke-width:4.2;stroke-linecap:round"/></svg><h1>據點設定</h1></div><span style="flex:1"></span>
+    <button id="btnVenueHome" class="tile" data-icon="back">回首頁</button>
+    <button id="btnVenueStart" class="primary big">開始遊戲</button>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2><span class="cno">1</span>據點</h2>
+      <div class="lab">據點名稱</div>
+      <input id="vVenue" list="venueList" style="width:100%;font-size:26px" placeholder="例如：○○社區關懷據點">
+      <div class="note">打過的名稱會記住，下次點一下輸入框就能選。</div>
+      <div class="lab" style="margin-top:14px">地址（可不填）</div>
+      <input id="vAddr" style="width:100%" placeholder="例如：台北市○○區○○路 1 號">
+      <div id="vMsg" class="warn"></div>
+    </div>
+    <div class="card">
+      <h2><span class="cno">2</span>長輩人數</h2>
+      <div class="note" style="margin-bottom:10px">只記人數，不記姓名。</div>
+      <div class="counter"><button id="vMinus" aria-label="減少">－</button><div class="num" id="vPeople">10</div><button id="vPlus" aria-label="增加">＋</button></div>
+      <div class="qk" id="vQuick"><span class="lab">常用人數：</span><button data-n="5">5</button><button data-n="10">10</button><button data-n="15">15</button><button data-n="20">20</button><button data-n="25">25</button><button data-n="30">30</button></div>
+    </div>
+    <div class="card">
+      <h2><span class="cno">3</span>位置</h2>
+      <div id="vLoc" style="font-size:24px;font-weight:800;margin:4px 0 8px"></div>
+      <div class="row"><button id="btnLoc" data-icon="pin">抓目前位置</button></div>
+      <div id="vLocMsg" class="note"></div>
+      <div class="note" style="margin-top:8px">記的是這台上課電腦的位置，不是長輩的位置。電腦沒有 GPS，是用 Wi-Fi 或網路推算，可能差幾十公尺到幾公里；誤差會一起存起來。地址比較準，有空可以填。</div>
     </div>
   </div>
 </div>
@@ -411,7 +484,7 @@ button.gq.clap{background:var(--clap);color:var(--on-clap);border-radius:22px}
   <div class="row" style="justify-content:center">
     <button id="btnAgain" class="primary big">再玩一次</button>
     <button id="btnAgainNew" class="tile" data-icon="dice">換一組再玩</button>
-    <button id="btnBack" class="tile" data-icon="back">回設定</button>
+    <button id="btnBack" class="tile" data-icon="back">回首頁</button>
   </div>
 </div>
 </section>
@@ -450,7 +523,8 @@ const JUDGE = {loose:{great:0.16, good:0.32}, std:{great:0.10, good:0.20}};
 const DEF = {mode:'basic', diff:'easy', judge:'loose', anySound:false, source:'metro', ytUrl:'', fileName:'',
   bpm:90, firstBeat:null, startSec:0, metroVol:0.6, seed:1234, minInt:1.0, restEvery:4, lenSec:180,
   longOn:true, rollOn:true, rollCount:4, thr:-40, flatThr:0.35, blowMin:110, latency:0, echo:false,
-  uploadUrl:'', uploadPw:'', venues:[], venue:'', people:10, calibrated:false};
+  uploadUrl:'', uploadPw:'', venues:[], venue:'', people:10, calibrated:false,
+  venueInfo:{}, locAsked:false};   // venueInfo：據點名稱 → {addr, lat, lng, acc, locTs}
 let S = Object.assign({}, DEF);
 try { Object.assign(S, JSON.parse(localStorage.getItem('kz_settings')||'{}')); } catch(e){}
 const save = () => localStorage.setItem('kz_settings', JSON.stringify(S));
@@ -473,6 +547,8 @@ const ICON = {
   back: sv(`<path d="M19 12H6M11 5l-7 7 7 7" ${STK}/>`),
   pause: sv('<rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/>'),
   stop: sv('<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>'),
+  gear: sv(`<circle cx="12" cy="12" r="3.2" ${STK}/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" ${STK}/><circle cx="12" cy="12" r="6.6" ${STK}/>`),
+  pin: sv(`<path d="M12 21.5s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z" ${STK}/><circle cx="12" cy="9.5" r="2.6" fill="currentColor"/>`),
   dice: sv(`<rect x="3.5" y="3.5" width="17" height="17" rx="4" ${STK}/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/>`),
 };
 function setTile(el, ic, text){ el.innerHTML = ICON[ic] + `<span>${text}</span>`; }
@@ -539,7 +615,8 @@ function closeModal(){
   if (toast._later){ const msg = toast._later; toast._later = null; toast(msg, 5000); }
 }
 function renderMicOff(){ $('micOff').classList.toggle('hide', micState==='on'); }
-function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show', s.id===id)); updateYtBox(); }
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show', s.id===id)); updateYtBox();
+  if (id==='scrHome') renderHome(); if (id==='scrVenue') renderVenue(); }
 function fmtLen(v){ if(v>=330) return '整首'; const m=Math.floor(v/60), s=v%60; return (m?m+' 分':'')+(s?' '+s+' 秒':''); }
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 
@@ -636,6 +713,7 @@ async function initMic(){
     micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!!S.echo, autoGainControl:false, noiseSuppression:false}});
     micSrc = ctx.createMediaStreamSource(micStream); micSrc.connect(inBus);
     micState='on'; showMicMsg('');
+    if (!SELFTEST_RUNNING) firstLocAsk();   // 第一次拿到麥克風權限後，接著問位置權限
     // 麥克風中途被拔掉或關掉 → 狀態改回沒開（遊戲畫面會顯示提示）
     micStream.getAudioTracks().forEach(t=> t.addEventListener('ended', ()=>{ if (micStream && micStream.getTracks().includes(t)) micState='off'; }));
     return true;
@@ -915,9 +993,9 @@ function bindSetup(){
   };
   $('btnPreview').onclick = ()=> previewing ? stopPreview() : startPreview();
   $('btnTap').onclick = onTap;
-  $('btnGoCal').onclick = ()=> openCal(false);
   $('btnStart').onclick = ()=> startGame();
-  $('btnFull1').onclick = $('btnFull2').onclick = toggleFull;
+  $('btnSetupHome').onclick = ()=>{ stopPreview(); showScreen('scrHome'); };
+  $('btnFull0').onclick = $('btnFull1').onclick = $('btnFull2').onclick = toggleFull;
   window.addEventListener('resize', ()=>{ drawPreview(); });
 }
 function renderSetupLabels(){
@@ -1033,7 +1111,7 @@ function bindCal(){
   $('chkEcho').onchange = ()=>{ S.echo=$('chkEcho').checked; save(); restartMic(); };
   $('calKeyBlow').onclick = ()=>{ const p=performance.now(); fakeStart('blow',p); fakeEnd('blow',p+150); };
   $('calKeyClap').onclick = ()=>{ const p=performance.now(); fakeStart('clap',p); fakeEnd('clap',p+30); };
-  $('btnCalBack').onclick = ()=>{ calOpen=false; S.calibrated=true; save(); showScreen('scrSetup'); };
+  $('btnCalBack').onclick = ()=>{ calOpen=false; S.calibrated=true; save(); showScreen('scrHome'); };
   $('btnCalStart').onclick = ()=>{ calOpen=false; S.calibrated=true; save(); startGame(); };
 }
 
@@ -1315,13 +1393,14 @@ function showResult(){
     '模式': G.meta.mode==='adv'?'進階版':'基本款', '難度': DIFF[G.meta.diff].name, '歌曲': G.meta.song,
     'BPM': G.meta.bpm, '節奏編號': G.meta.seed, '一局長度': G.meta.len, '準確率': pct+'%', '準確數': G.hits,
     '標記總數': G.judged, '吹奏次數': G.blows, '拍手次數': G.claps, uploaded:false};
+  Object.assign(lastRecord, venueFields(S.venue));
   const q = loadQ(); q.push(lastRecord); saveQ(q); flushQueue();
 }
 function loadQ(){ try { return JSON.parse(localStorage.getItem('kz_records')||'[]'); } catch(e){ return []; } }
 function saveQ(q){ localStorage.setItem('kz_records', JSON.stringify(q.slice(-300))); }
 let flushing=false, upProblem='';
 const UP_MSG = {
-  bad_password: '⚠️ 上傳密碼和試算表設定的不一樣，請到設定畫面「成績上傳」改正（成績先存在這台電腦，改好會自動補傳）',
+  bad_password: '⚠️ 上傳密碼和試算表設定的不一樣，請到「遊戲設定」的「成績上傳」改正（成績先存在這台電腦，改好會自動補傳）',
   no_password_set: '⚠️ 試算表還沒設定上傳密碼：請在試算表上方選單按「嗡嗡節拍站 → 第一次設定」',
 };
 function renderUpStatus(){
@@ -1379,10 +1458,10 @@ async function testUpload(){
 window.addEventListener('online', flushQueue);
 setInterval(flushQueue, 60000);   // 有等待上傳的就每分鐘再試一次
 function editRecord(){
-  S.venue = $('resVenue').value.trim(); S.people = Math.max(1, parseInt($('resPeople').value)||1); rememberVenue(S.venue); save();
+  S.venue = $('resVenue').value.trim(); S.people = Math.max(1, parseInt($('resPeople').value)||1); rememberVenue(S.venue); save(); venueLocAuto();
   if (!lastRecord) return;
   const q = loadQ(), r = q.find(x=>x.id===lastRecord.id);
-  if (r){ r['場域']=S.venue; r['長輩人數']=S.people; r.uploaded=false; r.rev=(r.rev||0)+1; saveQ(q); flushQueue(); }   // 同一個 id 重傳＝更新
+  if (r){ r['場域']=S.venue; r['長輩人數']=S.people; Object.assign(r, venueFields(S.venue)); r.uploaded=false; r.rev=(r.rev||0)+1; saveQ(q); flushQueue(); }   // 同一個 id 重傳＝更新
 }
 function rememberVenue(v){ if (v && !S.venues.includes(v)){ S.venues.unshift(v); S.venues = S.venues.slice(0,30); } renderSetup(); }
 function askSession(){
@@ -1400,7 +1479,7 @@ function askSession(){
       const v = $('mVenue').value.trim();
       if (!v){ $('mMsg').textContent='請填場域'; return; }
       S.venue=v; S.people=n; rememberVenue(v); save(); sessionInfoSet=true;
-      closeModal(); res(true);
+      closeModal(); res(true); venueLocAuto();
     };
   });
 }
@@ -1408,13 +1487,120 @@ function bindResult(){
   $('resVenue').onchange = editRecord; $('resPeople').onchange = editRecord;
   $('btnAgain').onclick = ()=> startGame(false);
   $('btnAgainNew').onclick = ()=> startGame(true);
-  $('btnBack').onclick = ()=>{ G=null; showScreen('scrSetup'); refreshChart(); };
+  $('btnBack').onclick = ()=>{ G=null; showScreen('scrHome'); refreshChart(); };
   $('gPause').onclick = pauseGame;
   $('gStop').onclick = $('pStop').onclick = ()=> finishGame();
   $('pResume').onclick = pauseGame;
   const hold = (btn,type)=>{ btn.onpointerdown = e=>{ e.preventDefault(); fakeStart(type, performance.now()); };
     btn.onpointerup = btn.onpointerleave = ()=> fakeEnd(type, performance.now()); };
   hold($('gBlow'),'blow'); hold($('gClap'),'clap');
+}
+
+/* =========================================================
+   首頁、據點設定、位置
+   ========================================================= */
+const VI = v => (S.venueInfo && S.venueInfo[v]) || {};
+function setVI(v, patch){ if (!v) return; S.venueInfo = S.venueInfo || {}; S.venueInfo[v] = Object.assign({}, S.venueInfo[v], patch); save(); }
+// 成績上帶的據點資料（沒有的留空）
+function venueFields(v){
+  const i = VI(v), has = i.lat!=null;
+  return {'地址': i.addr||'', '緯度': has?i.lat:'', '經度': has?i.lng:'', '位置誤差': has?i.acc:''};
+}
+function renderHome(){
+  const el = $('homeVenue');
+  el.innerHTML = S.venue
+    ? `📍 ${esc(S.venue)} · ${S.people} 人`
+    : '還沒設定據點<button id="homeSetVenue">設定</button>';
+  if (!S.venue) $('homeSetVenue').onclick = ()=> showScreen('scrVenue');
+}
+function esc(t){ return String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderVenue(){
+  $('vVenue').value = S.venue; $('vAddr').value = VI(S.venue).addr||''; $('vMsg').textContent='';
+  renderVPeople(); renderLoc();
+}
+function renderVPeople(){ $('vPeople').textContent = S.people; document.querySelectorAll('#vQuick button').forEach(b=> b.classList.toggle('on', +b.dataset.n===S.people)); }
+let locBusy = false, locPerm = 'prompt', pageLoc = null;   // pageLoc：這次打開網頁抓到的位置（還沒填據點時先放這裡）
+function renderLoc(){
+  const i = VI(S.venue), box = $('vLoc');
+  if (!S.venue) box.textContent = '請先填據點名稱';
+  else if (locBusy) box.textContent = '📡 正在抓位置…';
+  else if (i.lat!=null) box.textContent = `✅ 已記錄（誤差約 ${fmtAcc(i.acc)}）`;
+  else box.textContent = '還沒有位置';
+  $('btnLoc').disabled = !S.venue || locBusy;
+  if (locPerm==='denied') $('vLocMsg').textContent = '位置權限被擋住了：要記錄位置，請按網址列左邊的圖示，把「位置」改成允許，再按一次「抓目前位置」。';
+}
+function fmtAcc(m){ return m>=1000 ? (m/1000).toFixed(1)+' 公里' : Math.round(m)+' 公尺'; }
+async function checkLocPerm(){
+  try { if (navigator.permissions){ const st = await navigator.permissions.query({name:'geolocation'}); locPerm = st.state; } } catch(e){}
+  return locPerm;
+}
+function getLoc(){
+  return new Promise(res=>{
+    if (!navigator.geolocation){ res({err:'unsupported'}); return; }
+    navigator.geolocation.getCurrentPosition(
+      p => res({lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy), locTs:Date.now()}),
+      e => res({err: e.code===1 ? 'denied' : e.code===3 ? 'timeout' : 'unavailable'}),
+      {enableHighAccuracy:true, timeout:20000, maximumAge:10*60*1000});
+  });
+}
+// 抓位置並存到目前的據點；沒有據點名稱就先放 pageLoc
+async function fetchLocForVenue(manual){
+  if (locBusy) return; locBusy = true; renderLoc();
+  const v = S.venue, r = await getLoc();
+  locBusy = false;
+  if (r.err){
+    if (r.err==='denied') locPerm = 'denied';
+    if (manual) $('vLocMsg').textContent = r.err==='denied' ? '' : r.err==='unsupported' ? '這個瀏覽器不能抓位置。可以改填地址。'
+      : '抓不到位置（電腦可能沒連 Wi-Fi）。可以等一下再按一次，或改填地址。';
+  } else {
+    locPerm = 'granted'; pageLoc = r;
+    if (v){ setVI(v, {lat:r.lat, lng:r.lng, acc:r.acc, locTs:r.locTs}); backfillLoc(v); }
+    if (manual) $('vLocMsg').textContent = '';
+    if (v && manual) toast(`位置記好了（誤差約 ${fmtAcc(r.acc)}）`);
+  }
+  renderLoc(); renderHome();
+}
+// 位置晚一步才抓到（例如「允許」按得慢、這局已經存了）：同一個據點沒有位置的成績補上，重傳＝更新同一列
+function backfillLoc(v){
+  const q = loadQ(), f = venueFields(v); let n = 0;
+  for (const r of q) if (r['場域']===v && (r['緯度']==null || r['緯度']==='')){ Object.assign(r, f); r.uploaded=false; r.rev=(r.rev||0)+1; n++; }
+  if (n){ saveQ(q); flushQueue(); }
+}
+// 第一次拿到麥克風權限：先說明，再讓瀏覽器問位置
+function firstLocAsk(){
+  if (S.locAsked || !navigator.geolocation) return;
+  S.locAsked = true; save();
+  toast('接下來瀏覽器會問「位置」：請按「允許」，用來記錄這個據點在哪裡（只記上課電腦的位置）', 7000);
+  setTimeout(()=> fetchLocForVenue(false), 1500);
+}
+// 據點換成還沒有位置的：已經允許過就自動抓（不會再跳詢問）；沒允許過就不吵，到據點設定手動按
+async function venueLocAuto(){
+  const v = S.venue; if (!v || VI(v).lat!=null) return;
+  if (pageLoc && Date.now()-pageLoc.locTs < 30*60*1000){ setVI(v, {lat:pageLoc.lat, lng:pageLoc.lng, acc:pageLoc.acc, locTs:pageLoc.locTs}); renderLoc(); return; }
+  if (await checkLocPerm() === 'granted') fetchLocForVenue(false);
+}
+function bindHomeVenue(){
+  $('btnHomeStart').onclick = ()=> startGame();
+  $('btnGoSetup').onclick = ()=>{ showScreen('scrSetup'); refreshChart(); };
+  $('btnGoCal').onclick = ()=> openCal(false);
+  $('btnGoVenue').onclick = ()=> showScreen('scrVenue');
+  const leave = to=>{ if (S.venue) sessionInfoSet = true;   // 在這裡設好了，這次開始前不用再跳「這堂課的資料」
+    to==='game' ? startGame() : showScreen('scrHome'); };
+  $('btnVenueHome').onclick = ()=> leave('home');
+  $('btnVenueStart').onclick = ()=>{ if (!S.venue){ $('vMsg').textContent='請填據點名稱'; $('vVenue').focus(); return; } leave('game'); };
+  $('vVenue').onchange = ()=>{
+    const v = $('vVenue').value.trim(); S.venue = v; rememberVenue(v); save();
+    $('vAddr').value = VI(v).addr||''; $('vMsg').textContent=''; renderLoc(); renderHome(); venueLocAuto();
+  };
+  $('vAddr').onchange = ()=>{
+    if (!S.venue){ $('vMsg').textContent='請先填據點名稱'; return; }
+    setVI(S.venue, {addr: $('vAddr').value.trim().slice(0,200)});
+  };
+  $('vMinus').onclick = ()=>{ S.people=Math.max(1,S.people-1); save(); renderVPeople(); };
+  $('vPlus').onclick = ()=>{ S.people=Math.min(200,S.people+1); save(); renderVPeople(); };
+  document.querySelectorAll('#vQuick button').forEach(b=> b.onclick = ()=>{ S.people=+b.dataset.n; save(); renderVPeople(); });
+  $('btnLoc').onclick = ()=> fetchLocForVenue(true);
+  checkLocPerm();
 }
 
 /* ---------- 鍵盤 ---------- */
@@ -1513,10 +1699,10 @@ async function selfTest(){
    開始
    ========================================================= */
 decorate(); buildSteppers(); buildMeter($('gMeter'), 12); buildMeter($('calMeter'), 20);
-bindSetup(); bindCal(); bindResult();
-renderSetup(); refreshChart(); flushQueue();
+bindSetup(); bindCal(); bindResult(); bindHomeVenue();
+renderSetup(); refreshChart(); renderHome(); flushQueue();
 if (S.source==='yt' && S.ytUrl) loadYouTube();
-if (SELFTEST){ $('stBox').classList.remove('hide'); $('btnSelfTest').onclick = selfTest; }
+if (SELFTEST){ $('stBox').classList.remove('hide'); $('btnSelfTest').onclick = selfTest; showScreen('scrSetup'); }   // 自我測試在「遊戲設定」頁
 window.KZ = {S, genChart, selfTest, get G(){return G;}, Det, Clock};
 </script>
 </body>
